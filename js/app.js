@@ -1623,11 +1623,22 @@ function wirePromoCarousel() {
   pause.type = "button";
   pause.id = "promoPause";
   pause.className = "promo-pause";
-  carousel.append(pause);
+  (carousel.querySelector(".promo-navigation") || carousel).append(pause);
 
   dots.innerHTML = slides.map((_, index) => `
     <button type="button" data-promo-slide="${index}" aria-label="Show promotion ${index + 1}"><span></span></button>
   `).join("");
+
+  // Named controls make each collection discoverable without waiting for rotation.
+  if (carousel.classList.contains('refined-promotions')) {
+    const labels = ['Gaming PCs', 'Laptops', 'Custom builds', 'Desk gear', 'Microsoft'];
+    dots.querySelectorAll('button').forEach((dot, index) => {
+      const label = document.createElement('small');
+      label.textContent = labels[index] || `Collection ${index + 1}`;
+      dot.append(label);
+      dot.setAttribute('aria-label', `Show ${label.textContent}`);
+    });
+  }
 
   function showSlide(index) {
     activeIndex = (index + slides.length) % slides.length;
