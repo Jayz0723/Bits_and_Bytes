@@ -18,6 +18,7 @@ function orderDeliveryStep(order) {
 }
 
 function savedRefundRequests() {
+  if (typeof storeDatabase !== "undefined" && storeDatabase.enabled) return storeDatabase.returns;
   try {
     const saved = JSON.parse(localStorage.getItem(refundRequestsKey));
     return Array.isArray(saved) ? saved.filter(item => item && typeof item.id === "string" && typeof item.orderId === "string") : [];
@@ -29,9 +30,9 @@ function accountRefundRequests() {
 }
 
 function refundEligibility(order) {
-  if (!order || order.sample !== true) return "This saved sample order is not available.";
+  if (!order) return "This saved order is not available.";
   if (orderDeliveryStep(order) !== 4) return "Return requests become available after delivery.";
-  if (order.paymentStatus !== "Sample payment verified") return "This order has no verified sample payment to return.";
+  if (!["Sample payment verified", "Paid"].includes(order.paymentStatus)) return "This order has no confirmed payment to return.";
   if (accountRefundRequests().some(request => request.orderId === order.id && request.status !== "Withdrawn")) return "A request already exists for this order.";
   return "";
 }
@@ -45,12 +46,14 @@ function createRefundRequest(orderId, reason, details) {
   if (problem) throw new Error(problem);
   const reasons = ["Damaged or faulty item", "Wrong item received", "Missing item", "Changed my mind", "Other"];
   if (!reasons.includes(reason) || details.trim().length < 10 || details.trim().length > 1000) throw new Error("Choose a reason and add 10 to 1,000 characters describing the issue.");
+  if (typeof storeDatabase !== "undefined" && storeDatabase.enabled) return storeDatabase.saveReturn({orderId,reason,details});
   const request = { id: "RR-" + crypto.randomUUID().slice(0, 8).toUpperCase(), orderId, accountEmail: user.email, reason, details: details.trim(), amount: order.total, status: "Request recorded", createdAt: new Date().toISOString() };
   localStorage.setItem(refundRequestsKey, JSON.stringify([request, ...savedRefundRequests()]));
   return request;
 }
 
 function withdrawRefundRequest(id) {
+  if (typeof storeDatabase !== "undefined" && storeDatabase.enabled) return storeDatabase.saveReturn({id},"PATCH");
   const requests = savedRefundRequests();
   const request = requests.find(item => item.id === id && item.accountEmail === getSignedInUser()?.email);
   if (!request || request.status !== "Request recorded") throw new Error("This request is not available to withdraw.");
@@ -207,21 +210,21 @@ function wireProfilePage() {
     dialog.id = "refundDialog";
     dialog.setAttribute("aria-labelledby", "refundDialogTitle");
     dialog.innerHTML = `<h2 id="refundDialogTitle">Return / Refund request</h2>
-      <p id="refundOrderLabel"></p><p>This records a whole-order sample request on this device only. It does not send a request to the store, approve a return, or transfer money. Contact support for an actual refund.</p>
+      <p id="refundOrderLabel"></p><p>This records a whole-order return request. Store review is required; submitting a request does not approve a return or transfer money.</p>
       <form class="refund-form" id="refundForm"><label for="refundReason">Reason</label><select id="refundReason" required><option value="">Choose a reason</option><option>Damaged or faulty item</option><option>Wrong item received</option><option>Missing item</option><option>Changed my mind</option><option>Other</option></select>
       <label for="refundDetails">Tell us what happened</label><textarea id="refundDetails" minlength="10" maxlength="1000" required placeholder="Describe the item and the issue. Do not include payment passwords or PINs."></textarea>
       <p id="refundError" class="refund-error" role="alert"></p><div class="account-order-actions"><button class="button secondary" id="cancelRefund" type="button">Cancel</button><button class="button primary" type="submit">Save request</button></div></form>`;
     dialog.querySelector("#refundOrderLabel").textContent = "Order " + orderId;
     dialog.querySelector("#cancelRefund").addEventListener("click", () => dialog.close());
     dialog.addEventListener("close", () => dialog.remove());
-    dialog.querySelector("form").addEventListener("submit", event => {
+    dialog.querySelector("form").addEventListener("submit", async event => {
       event.preventDefault();
       try {
-        createRefundRequest(orderId, dialog.querySelector("#refundReason").value, dialog.querySelector("#refundDetails").value);
+        await createRefundRequest(orderId, dialog.querySelector("#refundReason").value, dialog.querySelector("#refundDetails").value);
         dialog.close();
         window.location.hash = "refunds";
         render();
-        notice.textContent = "Request saved on this device. Contact support to arrange an actual return.";
+        notice.textContent = "Request saved. The store must review it before a return or refund is approved.";
       } catch (problem) { dialog.querySelector("#refundError").textContent = problem.message; }
     });
     document.body.append(dialog);
@@ -259,8 +262,8 @@ function wireProfilePage() {
       if (request.status === "Request recorded") {
         const withdraw = profileText("button", "Withdraw request", "button secondary");
         withdraw.type = "button";
-        withdraw.addEventListener("click", () => {
-          try { withdrawRefundRequest(request.id); render(); notice.textContent = "Your local request was withdrawn. No payment was changed."; }
+        withdraw.addEventListener("click", async () => {
+          try { await withdrawRefundRequest(request.id); render(); notice.textContent = "Your request was withdrawn. No payment was changed."; }
           catch (problem) { notice.textContent = problem.message; }
         });
         footer.append(withdraw);
@@ -268,7 +271,7 @@ function wireProfilePage() {
       card.append(header, body, footer);
       container.append(card);
     }
-    if (!container.children.length) empty(container, "No return requests", "For a delivered order with a verified sample payment, open My purchases and choose Return / Refund.", "rotate-ccw");
+    if (!container.children.length) empty(container, "No return requests", "For a delivered order with a confirmed payment, open My purchases and choose Return / Refund.", "rotate-ccw");
   }
 
   function renderFavorites() {
@@ -392,6 +395,7 @@ function wireProfilePage() {
     } catch { notice.textContent = "Changes could not be saved. Please check browser storage."; }
   });
   window.addEventListener("hashchange", render);
+  window.addEventListener("store-orders-change", render);
   window.addEventListener("store-account-change", () => { filter = "all"; document.getElementById("profileOrderSearch").value = ""; document.getElementById("refundDialog")?.close(); document.getElementById("addressBookDialog")?.close(); render(); });
   window.addEventListener("store-wishlist-change", () => { if (getSignedInUser()) renderFavorites(); });
   window.addEventListener("storage", render);

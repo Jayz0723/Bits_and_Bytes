@@ -1,3 +1,5 @@
+> Updated network setup and server order/chat records: see [Local network backend](LOCAL-NETWORK-BACKEND.md). The notes below describe the earlier account/address milestone.
+
 # Database-backed store
 
 ## Open the connected version
@@ -12,7 +14,7 @@ Open `http://localhost:4173`. No package installation or paid database account i
 To use a different port in PowerShell: `$env:PORT = "4174"`, then `npm start`.
 Opening `index.html` directly still works as a standalone preview, but uses browser-local
 accounts and addresses. Existing file-preview accounts are not automatically imported.
-The previously requested sample sign-in is seeded using its existing password hash.
+New databases require registration; the sample sign-in is no longer seeded.
 
 ## What is stored
 
@@ -23,7 +25,7 @@ Do not upload the database, its WAL files or backups to a public repository.
 Stop the server before making a private backup of the `data` folder.
 
 Accounts and addresses survive server restarts and can be accessed from another browser
-using the same server. Carts, orders, favorites and sample tracking remain browser-local.
+using the same server. Carts and favorites remain browser-local. Orders, return requests, tracking events and chat records now persist on the server.
 Deleting an address does not change an earlier order's delivery details.
 Sessions use HttpOnly, SameSite=Strict cookies. Passwords use salted PBKDF2-SHA256.
 API writes reject cross-origin requests; sign-in is rate limited. Address edits use a

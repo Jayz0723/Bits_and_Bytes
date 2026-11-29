@@ -1,5 +1,7 @@
 // Small local server: static shop files, password-checked accounts and SQLite addresses.
 const http = require('node:http');
+const os = require('node:os');
+const { createRecords } = require('./records-service.cjs');
 const fs = require('node:fs');
 const path = require('node:path');
 const crypto = require('node:crypto');
@@ -25,8 +27,7 @@ function createStoreServer(databaseFile = path.join(root, 'data/store.sqlite'), 
     CREATE TABLE IF NOT EXISTS sessions (token_hash TEXT PRIMARY KEY, user_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE, expires INTEGER NOT NULL);
     CREATE TABLE IF NOT EXISTS address_books (user_id INTEGER PRIMARY KEY REFERENCES users(id) ON DELETE CASCADE, body TEXT NOT NULL, revision INTEGER NOT NULL DEFAULT 0);`);
   db.exec('CREATE TABLE IF NOT EXISTS profile_photos (user_id INTEGER PRIMARY KEY REFERENCES users(id) ON DELETE CASCADE, photo TEXT NOT NULL)');
-  // Preserve the existing requested sample login without keeping a plaintext password.
-  db.prepare('INSERT OR IGNORE INTO users (email,name,salt,password_hash) VALUES (?,?,?,?)').run('jcherrera0723@gmail.com', 'John Carlo Herrera', '10028767bf40ff97b6294984b3db32f4', '3423c1e4197be86b9ced8ecfd3bfb15bc7dc34b20047e96e94c31ba0a822d7a9');
+  const records = createRecords(db);
   const attempts = new Map();
   const tokenHash = token => crypto.createHash('sha256').update(token).digest('hex');
   const cookie = req => /(?:^|;\s*)bb_session=([a-f0-9]{64})(?:;|$)/.exec(req.headers.cookie || '')?.[1];
@@ -86,9 +87,19 @@ function createStoreServer(databaseFile = path.join(root, 'data/store.sqlite'), 
           const params = new URL(req.url, 'http://localhost').searchParams;
           return reply(200, await search(params.get('q') || '', params.get('kind') || 'All'));
         }
-        if (pathname === '/api/chat' && req.method === 'POST') return reply(200, await chat(await readBody(req), req.socket.remoteAddress));
+        if (pathname === '/api/chat' && req.method === 'POST') {
+          const body = await readBody(req);
+          let result;
+          try { result = await chat(body, req.socket.remoteAddress); }
+          catch (error) {
+            if (error.status >= 500 && typeof body?.messages?.at(-1)?.content === 'string') records.saveChat(user, body.messages.at(-1).content, '', 'unavailable');
+            throw error;
+          }
+          records.saveChat(user, body.messages.at(-1).content, result.reply, 'answered');
+          return reply(200,result);
+        }
         if (pathname === '/api/map-config' && req.method === 'GET') return reply(200, { tileUrl: process.env.MAP_TILE_URL || 'https://tile.openstreetmap.org/{z}/{x}/{y}.png', attribution: process.env.MAP_TILE_ATTRIBUTION || '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors' });
-        if (pathname === '/api/session' && req.method === 'GET') return reply(200, payload(user));
+        if (pathname === '/api/session' && req.method === 'GET') return reply(200, { ...payload(user), orders: user ? records.list(user) : [], returns: user ? records.returns(user) : [] });
         if (['/api/login', '/api/register'].includes(pathname) && req.method === 'POST') {
           const key = req.socket.remoteAddress;
           const now = Date.now();
@@ -113,14 +124,21 @@ function createStoreServer(databaseFile = path.join(root, 'data/store.sqlite'), 
             if (!found || !crypto.timingSafeEqual(hash, Buffer.from(found.password_hash, 'hex'))) throw fail('Email or password is incorrect.', 401);
           }
           session(res, found);
-          return reply(200, payload(found));
+          records.activity(found, pathname === '/api/register' ? 'account.registered' : 'account.login');
+          return reply(200, { ...payload(found), orders: records.list(found), returns:records.returns(found) });
         }
         if (pathname === '/api/logout' && req.method === 'POST') {
+          if (user) records.activity(user,'account.logout');
           if (cookie(req)) db.prepare('DELETE FROM sessions WHERE token_hash=?').run(tokenHash(cookie(req)));
           res.setHeader('Set-Cookie', 'bb_session=; HttpOnly; SameSite=Strict; Path=/; Max-Age=0');
           return reply(200, { user: null, book: { addresses: [], defaultId: '', revision: 0 } });
         }
         if (!user) throw fail('Please sign in to your account.', 401);
+        if (pathname === '/api/orders' && req.method === 'GET') return reply(200, {orders:records.list(user),returns:records.returns(user)});
+        if (pathname === '/api/orders' && req.method === 'POST') return reply(201, {order:records.create(user,await readBody(req))});
+        if (pathname === '/api/returns' && req.method === 'POST') return reply(201,{request:records.requestReturn(user,await readBody(req))});
+        if (pathname === '/api/returns' && req.method === 'PATCH') return reply(200,{request:records.withdrawReturn(user,await readBody(req))});
+        if (pathname === '/api/chat-history' && req.method === 'GET') return reply(200, {messages:records.chatHistory(user)});
         if (pathname === '/api/map-reverse' && req.method === 'GET') {
           const query = new URL(req.url, 'http://localhost').searchParams;
           return reply(200, await reverseMapAddress(query.get('lat'), query.get('lng')));
@@ -132,6 +150,7 @@ function createStoreServer(databaseFile = path.join(root, 'data/store.sqlite'), 
           if (current.revision !== book.revision) return reply(409, { error: 'Your address book changed in another tab. Review the latest addresses and try again.', book: current });
           const saved = { addresses: book.addresses, defaultId: book.defaultId || '' };
           db.prepare('INSERT INTO address_books VALUES (?,?,?) ON CONFLICT(user_id) DO UPDATE SET body=excluded.body,revision=excluded.revision').run(user.id, JSON.stringify(saved), current.revision + 1);
+          records.activity(user,'addressbook.updated');
           return reply(200, { book: bookFor(user) });
         }
         if (pathname === '/api/profile' && req.method === 'PATCH') {
@@ -140,10 +159,12 @@ function createStoreServer(databaseFile = path.join(root, 'data/store.sqlite'), 
             if (!validateProfilePhoto(body.avatar)) throw fail('Choose a valid profile photo of up to 60 KB after resizing.');
             if (body.avatar) db.prepare('INSERT INTO profile_photos VALUES (?,?) ON CONFLICT(user_id) DO UPDATE SET photo=excluded.photo').run(user.id, body.avatar);
             else db.prepare('DELETE FROM profile_photos WHERE user_id=?').run(user.id);
+            records.activity(user,'profile.photo_updated');
             return reply(200, payload(user));
           }
           if (typeof body.name !== 'string' || !body.name.trim() || body.name.length > 100) throw fail('Enter your name.');
           db.prepare('UPDATE users SET name=? WHERE id=?').run(body.name.trim(), user.id);
+          records.activity(user,'profile.updated');
           return reply(200, payload({ ...user, name: body.name.trim() }));
         }
         throw fail('Not found.', 404);
@@ -171,6 +192,17 @@ function createStoreServer(databaseFile = path.join(root, 'data/store.sqlite'), 
 }
 if (require.main === module) {
   const port = Number(process.env.PORT) || 4173;
-  createStoreServer().listen(port, '127.0.0.1', () => console.log('Bits and Bytes: http://localhost:' + port));
+  const host = process.env.HOST || '0.0.0.0';
+  const server = createStoreServer(process.env.DATABASE_FILE || path.join(root,'data/store.sqlite'));
+  server.on('error', error => { console.error(error.code === 'EADDRINUSE' ? `Port ${port} is already in use. Stop the other server or set PORT to another number.` : error.message); process.exitCode = 1; });
+  server.listen(port, host, () => {
+    console.log(`Bits & Bytes on this computer: http://localhost:${port}`);
+    if (host === '0.0.0.0') {
+      for (const adapter of Object.values(os.networkInterfaces())) for (const info of adapter || []) {
+        if (info.family === 'IPv4' && !info.internal) console.log(`Same-network address: http://${info.address}:${port}`);
+      }
+    }
+    console.log('Keep this server running. Connect devices to the same private Wi-Fi. Database: ' + (process.env.DATABASE_FILE || path.join(root,'data/store.sqlite')));
+  });
 }
 module.exports = { createStoreServer };

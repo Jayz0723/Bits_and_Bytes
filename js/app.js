@@ -1175,6 +1175,7 @@ function renderProductDetail() {
     return {
       ...product,
       isConfigured: true,
+      configuration: { promotion: selectedOptions().selectedPromotion.id, upgrades: [...selected.upgrades], addons: [...selected.addons] },
       baseProductId: product.baseProductId || product.id,
       id: `${product.id}-configured-${Date.now()}`,
       name: `${product.name} - Configured`,
@@ -1919,6 +1920,32 @@ function wireSupportChat() {
 
   let pending = false;
   let history = [];
+  let chatGeneration = 0;
+  const initialChatGreeting = messages.querySelector('.agent');
+  const chatPrivacy = document.createElement('small');
+  chatPrivacy.textContent = 'Chats are saved by the store. Sign in to keep your conversation across devices. Never share passwords or payment codes.';
+  chatPrivacy.style.cssText = 'display:block;padding:8px 16px;line-height:1.5;color:#b8cdd3';
+  form.before(chatPrivacy);
+  async function restoreChat() {
+    const generation = ++chatGeneration;
+    history = [];
+    messages.querySelectorAll('.support-message').forEach(node => { if (node !== initialChatGreeting) node.remove(); });
+    if (!getSignedInUser() || typeof storeDatabase === 'undefined' || !storeDatabase.enabled) return;
+    try {
+      const data = await storeDatabase.request('/api/chat-history');
+      if (generation !== chatGeneration || pending) return;
+      for (const entry of data.messages) {
+        appendMessage('visitor',entry.message);
+        if (entry.reply) {
+          appendMessage('agent',entry.reply);
+          history.push({role:'user',content:entry.message},{role:'assistant',content:entry.reply.slice(0,2000)});
+        }
+      }
+    } catch { /* The chat input stays usable if history cannot be loaded. */ }
+  }
+  window.addEventListener('store-account-change', restoreChat);
+  if (typeof storeDatabase !== 'undefined') storeDatabase.ready.then(restoreChat);
+
   async function respond(message) {
     if (pending || !message || message.length > 2000) return;
     appendMessage("visitor", message);
@@ -1928,6 +1955,7 @@ function wireSupportChat() {
       return;
     }
     pending = true;
+    const generation = ++chatGeneration;
     const controls = [form.querySelector("button"), ...panel.querySelectorAll("[data-chat-topic]")];
     controls.forEach(control => { control.disabled = true; });
     const indicator = appendMessage("agent", "Thinking...");
@@ -1943,6 +1971,7 @@ function wireSupportChat() {
       const data = await response.json().catch(() => ({}));
       if (!response.ok) throw new Error(data.error || "AI chat is unavailable. Open the store through its server or contact support.");
       if (typeof data.reply !== "string" || !data.reply.trim()) throw new Error("The AI returned an empty reply. Please try again.");
+      if (generation !== chatGeneration) return;
       await typeChatText(indicator, data.reply);
       history = [...conversation, { role: "assistant", content: data.reply.slice(0, 2000) }];
     } catch (error) {
@@ -2215,6 +2244,7 @@ function addBuildToCart() {
   const total = Object.values(parts).reduce((sum, part) => sum + part.price, 0);
   addToCart({
     id: `custom-build-${Date.now()}`,
+    buildParts: Object.fromEntries(Object.entries(parts).map(([key, part]) => [key, part.name])),
     name: "Custom Bits and Bytes PC Build",
     type: "Desktop PC",
     use: "Custom",
@@ -2411,6 +2441,9 @@ function wireDeliveryCheckout() {
       }
     }
 
+    if (typeof storeDatabase !== 'undefined' && storeDatabase.enabled && method === 'Card Payment') {
+      paymentDetail.innerHTML = '<div class="cod-payment-message"><div><strong>Card payment — awaiting store confirmation</strong><p>You can save your order now. The store must arrange payment through a secure payment provider. Do not enter card details here; no card charge is processed by this website.</p></div></div>';
+    }
     wirePaymentDetailFields();
   }
 

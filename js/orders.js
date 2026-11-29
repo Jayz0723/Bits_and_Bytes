@@ -75,6 +75,7 @@ function wireDeliveryRates() {
 }
 
 function savedStoreOrders() {
+  if (typeof storeDatabase !== "undefined" && storeDatabase.enabled) return storeDatabase.orders;
   try {
     const orders = JSON.parse(localStorage.getItem(storeOrdersKey));
     return Array.isArray(orders) ? orders.filter(order =>
@@ -120,7 +121,7 @@ function samplePaymentProblem(attempt) {
   }
   const total = Math.round((subtotal - pricing.discount + fee) * 100) / 100;
   if (!getCart().length || !Number.isFinite(total) || Math.round(total * 100) !== Math.round(attempt.order.total * 100)) return "The order amount no longer matches your cart.";
-  if (!paymentIsDeferred(attempt.order.paymentMethod)) {
+  if (!(typeof storeDatabase !== "undefined" && storeDatabase.enabled) && !paymentIsDeferred(attempt.order.paymentMethod)) {
     const receipt = attempt.receipt;
     if (!receipt || receipt.status !== "paid") return "Complete the sample payment before checking its verification.";
     if (receipt.orderId !== attempt.order.id || receipt.amount !== attempt.order.total || receipt.provider !== attempt.order.paymentMethod) return "The sample payment does not match this order.";
@@ -132,6 +133,14 @@ function recordSampleOrder(attempt) {
   if (attempt.completed) return attempt.order;
   const problem = samplePaymentProblem(attempt);
   if (problem) throw new Error(problem);
+  if (typeof storeDatabase !== 'undefined' && storeDatabase.enabled) {
+    return storeDatabase.saveOrder(attempt.order).then(order => {
+      attempt.completed = true; attempt.order = order;
+      if (typeof saveVoucherCode === 'function') saveVoucherCode('');
+      saveCart([]);
+      return order;
+    });
+  }
   const order = {
     ...attempt.order,
     sample: true,
@@ -150,6 +159,7 @@ function recordSampleOrder(attempt) {
 }
 
 function advanceSampleDelivery(id) {
+  if (typeof storeDatabase !== "undefined" && storeDatabase.enabled) throw new Error("Delivery status must be confirmed by the store.");
   const orders = savedStoreOrders();
   const order = orders.find(item => item.id === id && item.accountEmail === getSignedInUser()?.email);
   if (!order || order.sample !== true) throw new Error("This sample order is not available for your account.");

@@ -57,7 +57,7 @@ function createOrderReceipt(order) {
   receipt.append(totals);
   const estimate = document.createElement("section"); estimate.className = "receipt-estimate";
   estimate.append(receiptText("p", pickup ? "Collection" : "Estimated delivery"), receiptText("strong", orderArrivalEstimate(order)), receiptText("small", pickup ? "Fictional pickup point. No real collection has been scheduled." : "Planning estimate only. Availability and timing require store confirmation."));
-  receipt.append(estimate, receiptText("p", "Thank you for choosing Bits & Bytes.", "receipt-thanks"), receiptText("p", "Sample checkout record, not a tax invoice or proof of a real payment. No courier booking or pickup reservation was made.", "receipt-disclaimer"));
+  receipt.append(estimate, receiptText("p", "Thank you for choosing Bits & Bytes.", "receipt-thanks"), receiptText("p", order.sample === false ? "Order acknowledgement, not a tax invoice or proof of payment. Payment and fulfillment require store confirmation." : "Sample checkout record, not a tax invoice or proof of a real payment. No courier booking or pickup reservation was made.", "receipt-disclaimer"));
   return receipt;
 }
 

@@ -57,6 +57,8 @@ function wireTrackingPage() {
       timeline.append(item);
     });
     const advance = document.getElementById("advanceSampleDelivery");
+    advance.hidden = order.sample !== true;
+    advance.closest(".tracking-simulation").hidden = order.sample !== true;
     advance.disabled = step === deliverySteps.length - 1;
     advance.textContent = pickup ? advance.disabled ? "Sample collection complete" : "Advance sample collection" : advance.disabled ? "Sample delivery complete" : "Advance sample delivery";
     const items = document.getElementById("trackingItems");
@@ -83,7 +85,7 @@ function wireTrackingPage() {
     document.getElementById("trackingContact").textContent = order.contact.email + " / " + order.contact.phone;
     const summary = document.getElementById("trackingSummary");
     summary.replaceChildren();
-    for (const [label, value] of [["Payment method", order.paymentMethod], ["Payment reference", order.paymentReference || "Not yet collected"], ["Items subtotal", paymentAmount(order.subtotal ?? order.total)], ["Delivery service", order.delivery?.label || "Standard delivery"], ["Delivery fee", paymentAmount(order.delivery?.fee || 0)], ["Order total", paymentAmount(order.total)], ["Courier", "Not booked - sample tracking"]]) {
+    for (const [label, value] of [["Payment method", order.paymentMethod], ["Payment reference", order.paymentReference || "Not yet collected"], ["Items subtotal", paymentAmount(order.subtotal ?? order.total)], ["Delivery service", order.delivery?.label || "Standard delivery"], ["Delivery fee", paymentAmount(order.delivery?.fee || 0)], ["Order total", paymentAmount(order.total)], ["Courier", order.sample === false ? "Awaiting store dispatch confirmation" : "Not booked - sample tracking"]]) {
       const row = document.createElement("div");
       row.append(trackingText("dt", label), trackingText("dd", value));
       summary.append(row);
@@ -108,6 +110,7 @@ function wireTrackingPage() {
     catch (problem) { message.textContent = problem.message; }
   });
   window.addEventListener("store-account-change", render);
+  window.addEventListener("store-orders-change", render);
   window.addEventListener("storage", event => { if (event.key === storeOrdersKey) render(); });
   render();
 }

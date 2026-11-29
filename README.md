@@ -1,3 +1,7 @@
+## Shared Wi-Fi server and database
+
+Double-click `start-store.cmd` and open the printed **Same-network address** on another device connected to the same private Wi-Fi. Accounts, addresses, orders, return requests and chat records are stored centrally. See [the setup and owner-records guide](docs/LOCAL-NETWORK-BACKEND.md).
+
 # Bits and Bytes
 
 Start here: open [index.html](index.html) in your browser. No build step is needed.
@@ -111,7 +115,7 @@ Temporary development tools in `tmp/` and duplicate photo backups in
 ## Store Limitations
 
 The connected version has server-checked accounts and database-backed addresses.
-Orders, tracking and payment verification are still browser-local samples, not real
+Orders and tracking now persist on the server. Payment processing still requires a provider; these are not real
 payments or courier bookings. Use a unique password, not a password reused elsewhere.
 Direct HTML previews retain browser-only accounts and tab-based sign-in.
 

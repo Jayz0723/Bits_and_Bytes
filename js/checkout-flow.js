@@ -10,6 +10,7 @@ function startSampleCheckout(form) {
   if (document.getElementById("samplePaymentDialog")) return;
   const status = document.getElementById("checkoutStatus");
   status.textContent = "";
+  const online = typeof storeDatabase !== "undefined" && storeDatabase.enabled;
   const user = getSignedInUser();
   if (!user || !form.reportValidity() || !getCart().length) return;
   const value = id => document.getElementById(id).value.trim();
@@ -22,7 +23,7 @@ function startSampleCheckout(form) {
   const method = form.querySelector('[name="paymentMethod"]:checked').value;
   const provider = form.querySelector('[name="walletProvider"]:checked')?.value;
   const paymentMethod = pickup && method === "Cash on Delivery" ? "Pay at pickup" : method === "E-wallet" ? provider : method;
-  const items = getCart().map(item => ({ id: item.id, productId: item.baseProductId || item.id, variantId: item.variantId || "", name: item.name, image: item.image, specs: item.specs, price: item.price, quantity: item.quantity }));
+  const items = getCart().map(item => ({ id: item.id, productId: item.baseProductId || item.id, variantId: item.variantId || "", name: item.name, image: item.image, specs: item.specs, price: item.price, quantity: item.quantity, configuration: item.configuration, buildParts: item.buildParts }));
   const subtotal = items.reduce((sum, item) => sum + item.price * item.quantity, 0);
   if (!Number.isFinite(subtotal) || subtotal <= 0) { status.textContent = "Please review the items and amount in your cart."; return; }
   const service = selectedDeliveryService();
@@ -102,6 +103,14 @@ function startSampleCheckout(form) {
     dialog.querySelector("#samplePaymentState").textContent = pickup ? "Payment remains due at pickup. This creates a local sample order only." : "Payment remains due on delivery. This creates a local sample order only.";
     dialog.querySelector("#verifySamplePayment").textContent = "Confirm sample order";
   }
+  if (online) {
+    dialog.querySelector('#samplePaymentContent > .eyebrow').textContent = 'Review your order';
+    dialog.querySelector('#samplePaymentTitle').textContent = 'Confirm your order';
+    dialog.querySelector('.payment-flow-note').textContent = 'Your order is saved to your account on the store server. Payment requires separate confirmation; no payment is processed here.';
+    dialog.querySelector('#completeSamplePayment').hidden = true;
+    dialog.querySelector('#verifySamplePayment').textContent = 'Place order';
+    dialog.querySelector('#samplePaymentState').textContent = cod ? 'Payment remains due on delivery or collection.' : 'Payment will remain pending until confirmed by the store.';
+  }
   if (paymentMethod === "GCash") {
     dialog.classList.add('has-gcash');
     dialog.querySelector("#sampleQrPanel").hidden = false;
@@ -133,13 +142,14 @@ function startSampleCheckout(form) {
       button.textContent = "Checking...";
       await new Promise(resolve => setTimeout(resolve, 650));
       if (!dialog.open) return;
-      const completed = recordSampleOrder(attempt);
+      const completed = await recordSampleOrder(attempt);
       dialog.querySelector("#samplePaymentContent").hidden = true;
       dialog.querySelector("#checkoutSuccess").hidden = false;
       setCheckoutStep(3);
       dialog.setAttribute("aria-label", "You are all set");
       dialog.removeAttribute("aria-labelledby");
       dialog.querySelector("#checkoutSuccessMessage").textContent = paymentMethod === "Pay at pickup" ? "Your sample pickup order is saved. Payment is due at collection. The pickup point is fictional; no real reservation was made." : cod ? "Your sample order is saved. Payment is due on delivery; no courier shipment has been booked." : "Your sample payment is verified and your order is saved on this device. No real payment or courier shipment was made.";
+      if (online) dialog.querySelector('#checkoutSuccessMessage').textContent = 'Your order is saved to your account. ' + completed.paymentStatus + '. No courier booking or pickup reservation has been made.';
       dialog.querySelector("#completedOrderReference").textContent = completed.id;
       const trackingLink = dialog.querySelector("#continueToTracking");
       trackingLink.href = "pages/tracking.html?order=" + encodeURIComponent(completed.id);
@@ -154,7 +164,7 @@ function startSampleCheckout(form) {
     } finally {
       verifying = false;
       button.disabled = false;
-      button.textContent = cod ? "Confirm sample order" : "Verify sample payment";
+      button.textContent = online ? "Place order" : cod ? "Confirm sample order" : "Verify sample payment";
     }
   });
   dialog.showModal();
