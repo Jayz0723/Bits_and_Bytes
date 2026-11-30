@@ -14,6 +14,9 @@ sub.add_parser('orders')
 sub.add_parser('users')
 sub.add_parser('activity')
 sub.add_parser('returns')
+for action in ['grant-owner', 'revoke-owner']:
+    owner = sub.add_parser(action, help='Manage owner access locally on the host computer.')
+    owner.add_argument('email')
 backup = sub.add_parser('backup')
 backup.add_argument('destination', type=Path)
 advance = sub.add_parser('advance-order')
@@ -27,7 +30,18 @@ if not args.database.is_file():
     parser.error('Database not found. Start the store server first or specify --database.')
 with sqlite3.connect(str(args.database), timeout=15) as db:
     db.row_factory = sqlite3.Row
-    if args.command == 'summary':
+    if args.command in ['grant-owner', 'revoke-owner']:
+        user = db.execute('SELECT id FROM users WHERE email=?', (args.email.strip().lower(),)).fetchone()
+        if not user:
+            parser.error('Register this email on the website first.')
+        db.execute('CREATE TABLE IF NOT EXISTS owner_accounts (user_id INTEGER PRIMARY KEY REFERENCES users(id) ON DELETE CASCADE)')
+        if args.command == 'grant-owner':
+            db.execute('INSERT OR IGNORE INTO owner_accounts VALUES(?)', (user['id'],))
+        else:
+            db.execute('DELETE FROM owner_accounts WHERE user_id=?', (user['id'],))
+        db.execute('INSERT INTO activity_records(user_id,action,created_at) VALUES(?,?,?)', (user['id'], 'owner.' + args.command, datetime.now(timezone.utc).isoformat()))
+        print('Owner access updated for', args.email.strip().lower())
+    elif args.command == 'summary':
         for table in ['users', 'orders', 'address_books', 'chat_records', 'activity_records']:
             print(f'{table}: {db.execute("SELECT COUNT(*) FROM " + table).fetchone()[0]}')
     elif args.command == 'users':

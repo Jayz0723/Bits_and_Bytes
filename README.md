@@ -1,6 +1,6 @@
 ## Shared Wi-Fi server and database
 
-Double-click `start-store.cmd` and open the printed **Same-network address** on another device connected to the same private Wi-Fi. Accounts, addresses, orders, return requests and chat records are stored centrally. See [the setup and owner-records guide](docs/LOCAL-NETWORK-BACKEND.md).
+Double-click `start-store.cmd` and open the printed **Same-network address** on another device connected to the same private Wi-Fi. Accounts, addresses, orders, return requests and chat records are stored centrally. Owner record pages are available at `/admin`, `/orders`, `/users`, `/addresses`, `/chats`, `/returns`, and `/activity`. See [the setup and owner-records guide](docs/LOCAL-NETWORK-BACKEND.md).
 
 # Bits and Bytes
 

@@ -2,6 +2,7 @@
 const http = require('node:http');
 const os = require('node:os');
 const { createRecords } = require('./records-service.cjs');
+const { createAdminPages } = require('./admin-pages.cjs');
 const fs = require('node:fs');
 const path = require('node:path');
 const crypto = require('node:crypto');
@@ -28,6 +29,7 @@ function createStoreServer(databaseFile = path.join(root, 'data/store.sqlite'), 
     CREATE TABLE IF NOT EXISTS address_books (user_id INTEGER PRIMARY KEY REFERENCES users(id) ON DELETE CASCADE, body TEXT NOT NULL, revision INTEGER NOT NULL DEFAULT 0);`);
   db.exec('CREATE TABLE IF NOT EXISTS profile_photos (user_id INTEGER PRIMARY KEY REFERENCES users(id) ON DELETE CASCADE, photo TEXT NOT NULL)');
   const records = createRecords(db);
+  const adminPages = createAdminPages(db);
   const attempts = new Map();
   const tokenHash = token => crypto.createHash('sha256').update(token).digest('hex');
   const cookie = req => /(?:^|;\s*)bb_session=([a-f0-9]{64})(?:;|$)/.exec(req.headers.cookie || '')?.[1];
@@ -75,6 +77,7 @@ function createStoreServer(databaseFile = path.join(root, 'data/store.sqlite'), 
     const reply = (status, body) => { res.writeHead(status, { 'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': 'no-store' }); res.end(JSON.stringify(body)); };
     try {
       const pathname = new URL(req.url, 'http://localhost').pathname;
+      if (adminPages(pathname, req, res, account(req))) return;
       if (pathname.startsWith('/api/')) {
         if (!['GET', 'POST', 'PUT', 'PATCH'].includes(req.method)) throw fail('Method not allowed.', 405);
         if (req.method !== 'GET') {

@@ -35,6 +35,28 @@ Cart and wishlist selections remain browser-local. Old browser-only demo orders 
 
 Orders are durable records, not proof of payment. Cards, GCash and Maya remain **Awaiting payment confirmation**; no payment gateway is connected. COD and pickup remain due. The pickup point is still fictional. No courier or pickup reservation is automatically booked. Existing GCash QR is retained; verify its recipient independently before any real transfer. Online checkout does not collect card numbers or security codes. Public deployment requires HTTPS, a payment provider and operational fulfillment integration; private-LAN HTTP is intended for local demonstrations.
 
+## Owner record pages
+
+Open `/admin` for the dashboard, or go straight to a record list:
+
+- `/orders` — customer orders, totals, payment state, items, contact and delivery details. `/list` is an alias.
+- `/users` — registered user IDs, names, emails and registration dates when recorded. No passwords or password hashes are displayed.
+- `/addresses` — saved customer addresses and default-address labels.
+- `/chats` — customer questions, AI replies and service status.
+- `/returns` — return requests and their current status.
+- `/activity` — account, order and other recorded actions.
+
+Use the same server IP and port as the storefront. Sign in using an approved owner account. Regular customer accounts cannot view these lists. Search is available on each list, with 25 records per page; on phones, swipe the table sideways for additional columns. The pages display live database records, not sample data. Refresh to see new entries.
+
+Owner access must be granted on the host computer, never through public registration:
+
+```powershell
+python backend/manage.py grant-owner owner@example.com
+python backend/manage.py revoke-owner owner@example.com
+```
+
+The account must already be registered. Owner authorization is checked on every page request, including after revocation. These pages are read-only; use the tools below for confirmed payment and delivery updates.
+
 ## Owner records and updates (on the host only)
 
 Python can inspect the SQLite records without exposing an unauthenticated records page:
@@ -73,6 +95,7 @@ Keep `OPENAI_API_KEY` only in the host's `.env`, with `OPENAI_MODEL`. Restart th
 ## Checks
 
 ```powershell
+node tests/check-admin-pages.cjs
 node tests/check-server-records.cjs
 node tests/check-database.cjs
 node tests/check-ai-chat.cjs

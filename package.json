@@ -5,7 +5,8 @@
   "scripts": {
     "start": "node server.cjs",
     "test:database": "node tests/check-database.cjs",
-    "test:records": "node tests/check-server-records.cjs"
+    "test:records": "node tests/check-server-records.cjs",
+    "test:admin": "node tests/check-admin-pages.cjs"
   },
   "engines": {
     "node": ">=24"
