@@ -14,6 +14,7 @@ sub.add_parser('orders')
 sub.add_parser('users')
 sub.add_parser('activity')
 sub.add_parser('returns')
+sub.add_parser('messages')
 for action in ['grant-owner', 'revoke-owner']:
     owner = sub.add_parser(action, help='Manage owner access locally on the host computer.')
     owner.add_argument('email')
@@ -42,7 +43,7 @@ with sqlite3.connect(str(args.database), timeout=15) as db:
         db.execute('INSERT INTO activity_records(user_id,action,created_at) VALUES(?,?,?)', (user['id'], 'owner.' + args.command, datetime.now(timezone.utc).isoformat()))
         print('Owner access updated for', args.email.strip().lower())
     elif args.command == 'summary':
-        for table in ['users', 'orders', 'address_books', 'chat_records', 'activity_records']:
+        for table in ['users', 'orders', 'address_books', 'chat_records', 'activity_records', 'return_requests', 'support_messages']:
             print(f'{table}: {db.execute("SELECT COUNT(*) FROM " + table).fetchone()[0]}')
     elif args.command == 'users':
         for row in db.execute('SELECT id,name,email FROM users ORDER BY id'):
@@ -53,6 +54,10 @@ with sqlite3.connect(str(args.database), timeout=15) as db:
             print(json.dumps({k: order[k] for k in ['id','accountEmail','createdAt','total','paymentStatus','events']}, ensure_ascii=False))
     elif args.command == 'activity':
         for row in db.execute('SELECT * FROM activity_records ORDER BY id DESC LIMIT 100'):
+            print(json.dumps(dict(row), ensure_ascii=False))
+    elif args.command == 'messages':
+        # Attachments stay in the protected browser view; do not print encoded photos.
+        for row in db.execute('SELECT id,name,email,topic,message,created_at FROM support_messages ORDER BY created_at DESC LIMIT 100'):
             print(json.dumps(dict(row), ensure_ascii=False))
     elif args.command == 'returns':
         for row in db.execute('SELECT body FROM return_requests ORDER BY created_at DESC'):

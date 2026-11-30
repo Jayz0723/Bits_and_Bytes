@@ -10,7 +10,8 @@ const { promisify } = require('node:util');
 const { DatabaseSync } = require('node:sqlite');
 const { validInternationalAddress } = require('./js/international.js');
 const { createMapService } = require('./map-service.cjs');
-const { createChatService } = require('./chat-service.cjs');
+const { createStoreAssistant } = require('./store-assistant.cjs');
+const { createSupportRecords } = require('./support-service.cjs');
 const { createSearchService } = require('./search-service.cjs');
 const { validateProfilePhoto } = require('./profile-photo.cjs');
 const pbkdf2 = promisify(crypto.pbkdf2);
@@ -19,7 +20,7 @@ if (fs.existsSync(path.join(root, '.env'))) process.loadEnvFile(path.join(root, 
 
 function createStoreServer(databaseFile = path.join(root, 'data/store.sqlite'), options = {}) {
   const reverseMapAddress = createMapService();
-  const chat = createChatService(options.chat);
+  const chat = createStoreAssistant(options.chat);
   const search = createSearchService(options.search);
   if (databaseFile !== ':memory:') fs.mkdirSync(path.dirname(databaseFile), { recursive: true });
   const db = new DatabaseSync(databaseFile);
@@ -29,6 +30,7 @@ function createStoreServer(databaseFile = path.join(root, 'data/store.sqlite'), 
     CREATE TABLE IF NOT EXISTS address_books (user_id INTEGER PRIMARY KEY REFERENCES users(id) ON DELETE CASCADE, body TEXT NOT NULL, revision INTEGER NOT NULL DEFAULT 0);`);
   db.exec('CREATE TABLE IF NOT EXISTS profile_photos (user_id INTEGER PRIMARY KEY REFERENCES users(id) ON DELETE CASCADE, photo TEXT NOT NULL)');
   const records = createRecords(db);
+  const support = createSupportRecords(db);
   const adminPages = createAdminPages(db);
   const attempts = new Map();
   const tokenHash = token => crypto.createHash('sha256').update(token).digest('hex');
@@ -86,6 +88,11 @@ function createStoreServer(databaseFile = path.join(root, 'data/store.sqlite'), 
           if (!req.headers['content-type']?.startsWith('application/json')) throw fail('JSON required.', 415);
         }
         const user = account(req);
+        if (pathname === '/api/support' && req.method === 'POST') return reply(201,{message:support.create(await readBody(req),user,req.socket.remoteAddress)});
+        if (pathname === '/api/support-attachment' && req.method === 'GET') {
+          const image = support.attachment(new URL(req.url,'http://localhost').searchParams.get('id')||'',user);
+          res.writeHead(200,{'Content-Type':'image/jpeg','Cache-Control':'no-store, private'});res.end(image);return;
+        }
         if (pathname === '/api/search' && req.method === 'GET') {
           const params = new URL(req.url, 'http://localhost').searchParams;
           return reply(200, await search(params.get('q') || '', params.get('kind') || 'All'));
@@ -98,7 +105,7 @@ function createStoreServer(databaseFile = path.join(root, 'data/store.sqlite'), 
             if (error.status >= 500 && typeof body?.messages?.at(-1)?.content === 'string') records.saveChat(user, body.messages.at(-1).content, '', 'unavailable');
             throw error;
           }
-          records.saveChat(user, body.messages.at(-1).content, result.reply, 'answered');
+          records.saveChat(user, body.messages.at(-1).content, result.reply, result.mode === 'local' ? 'local-guide' : 'answered');
           return reply(200,result);
         }
         if (pathname === '/api/map-config' && req.method === 'GET') return reply(200, { tileUrl: process.env.MAP_TILE_URL || 'https://tile.openstreetmap.org/{z}/{x}/{y}.png', attribution: process.env.MAP_TILE_ATTRIBUTION || '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors' });

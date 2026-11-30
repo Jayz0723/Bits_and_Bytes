@@ -43,7 +43,7 @@
       </section>
       <section>
         <h2>Support messages and photos</h2>
-        <p>The contact form prepares a message in the page for you to review; it does not send it automatically. Selected photos are previewed locally and are not uploaded by the form. The store chat is an AI assistant, not a live support agent. When you send a chat message, the server sends that message and a limited recent conversation history to OpenAI to generate a reply. The store saves chat questions, generated replies, timestamps and service status in its SQLite database. Signed-in chats are associated with your account so you can restore them on another device. Guest chats are saved without an account association and are not shown to other visitors. The host computer owner can access stored records. There is currently no automatic deletion schedule. Requests use OpenAI's store:false option, but OpenAI's applicable service retention and privacy terms still apply. The store does not automatically include account details, addresses, passwords or orders in AI requests. Do not type sensitive information into chat. Information you choose to send through an external social platform is handled by that platform.</p>
+        <p>Submitting the contact form saves your name, email, topic, message, optional resized JPEG photo and timestamp to the store database. Only approved owner accounts can view these messages and attachments. No email notification is automatically sent. The store assistant can use a local rule-based guide or OpenAI. Local-guide replies do not send your conversation to OpenAI. When AI mode is enabled, your message and limited recent conversation history are sent to OpenAI to generate a reply. The store saves chat questions, generated replies, timestamps and service status in its SQLite database. Signed-in chats are associated with your account so you can restore them on another device. Guest chats are saved without an account association and are not shown to other visitors. The host computer owner can access stored records. There is currently no automatic deletion schedule. Requests use OpenAI's store:false option, but OpenAI's applicable service retention and privacy terms still apply. The store does not automatically include account details, addresses, passwords or orders in AI requests. Do not type sensitive information into chat. Information you choose to send through an external social platform is handled by that platform.</p>
       </section>
       <section>
         <h2>Checkout details</h2>
@@ -74,6 +74,6 @@
   <script src="js/product-descriptions.js?v=20261031-colors-v4"></script>
   <script src="js/catalog-updates.js?v=20261103-color-stock"></script>
   <script src="js/site-experience.js?v=20261102-python-search"></script>
-  <script src="js/app.js?v=20261130-server-records"></script>
+  <script src="js/app.js?v=20261130-local-chat"></script>
 </body>
 </html>

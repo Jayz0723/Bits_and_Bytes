@@ -1721,7 +1721,7 @@ function wireSupportChat() {
           <button class="support-chat-close" id="supportChatClose" type="button" aria-label="Close customer service chat">Close</button>
         </header>
         <div class="support-chat-messages" id="supportChatMessages" aria-live="polite">
-          <p class="support-message agent">Hello. I'm your AI shopping assistant. Ask about products, delivery, a custom PC build, or payment options. Messages are sent to OpenAI; please don't share sensitive information.</p>
+          <p class="support-message agent">Hello. I’m your store assistant. Ask about products, delivery, accounts or payment. The store guide works without AI credits; AI replies are available when enabled. Chats are saved, so please don’t share sensitive information.</p>
         </div>
         <div class="support-chat-topics" aria-label="Common questions">
           <button type="button" data-chat-topic="Where is my order?">Order status</button>
@@ -1950,7 +1950,7 @@ function wireSupportChat() {
     if (pending || !message || message.length > 2000) return;
     appendMessage("visitor", message);
     if (!/^https?:$/.test(location.protocol)) {
-      const text = "AI chat needs the store server. Open http://localhost:4173/ to chat, or contact support.";
+      const text = "Chat needs the store server. Open http://localhost:4173/ to chat, or contact support.";
       typeChatText(appendMessage("agent", ""), text);
       return;
     }
@@ -1972,6 +1972,7 @@ function wireSupportChat() {
       if (!response.ok) throw new Error(data.error || "AI chat is unavailable. Open the store through its server or contact support.");
       if (typeof data.reply !== "string" || !data.reply.trim()) throw new Error("The AI returned an empty reply. Please try again.");
       if (generation !== chatGeneration) return;
+      indicator.dataset.provider = data.mode || 'ai';
       await typeChatText(indicator, data.reply);
       history = [...conversation, { role: "assistant", content: data.reply.slice(0, 2000) }];
     } catch (error) {
@@ -2442,7 +2443,7 @@ function wireDeliveryCheckout() {
     }
 
     if (typeof storeDatabase !== 'undefined' && storeDatabase.enabled && method === 'Card Payment') {
-      paymentDetail.innerHTML = '<div class="cod-payment-message"><div><strong>Card payment � awaiting store confirmation</strong><p>You can save your order now. The store must arrange payment through a secure payment provider. Do not enter card details here; no card charge is processed by this website.</p></div></div>';
+      paymentDetail.innerHTML = '<div class="cod-payment-message"><div><strong>Card payment — awaiting store confirmation</strong><p>You can save your order now. The store must arrange payment through a secure payment provider. Do not enter card details here; no card charge is processed by this website.</p></div></div>';
     }
     wirePaymentDetailFields();
   }

@@ -122,3 +122,5 @@ Direct HTML previews retain browser-only accounts and tab-based sign-in.
 ## Connected Accounts and Overseas Checkout
 
 Run `npm start` with Node.js 24+, then open `http://localhost:4173` for SQLite-backed accounts and address books. Opening HTML files directly uses browser-only storage. See [Database and overseas setup](docs/DATABASE-AND-OVERSEAS.md) for shipping settings, database location, and deployment limitations.
+
+Contact and homepage support messages now save to the database, with a reference number and optional photo. Owners can review them at `/messages`. For no-credit chat, set `CHAT_MODE=local` in the private `.env` and restart the server; this uses a limited store guide rather than AI. See [LAN records and chat setup](docs/LOCAL-NETWORK-BACKEND.md).

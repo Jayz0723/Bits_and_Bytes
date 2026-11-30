@@ -88,7 +88,7 @@ Find our social profiles below for direct contact.
         <div class="support-attachment">
         <label for="supportPhoto">Product photo or receipt <span>(optional)</span></label>
         <input id="supportPhoto" name="photo" type="file" accept="image/png,image/jpeg,image/webp" aria-describedby="photoHint photoStatus">
-        <small id="photoHint">JPG, PNG, or WebP, up to 5 MB. Preview stays on this device; nothing is uploaded.</small>
+        <small id="photoHint">JPG, PNG, or WebP, up to 5 MB. Resized to a JPEG up to 512 pixels before upload. Visible only to the store owner.</small>
         <p id="photoStatus" role="status"></p>
         <figure class="support-photo-preview" hidden>
           <img alt="Your selected support attachment">
@@ -96,10 +96,10 @@ Find our social profiles below for direct contact.
           <button class="button small" id="removeSupportPhoto" type="button">Remove photo</button>
         </figure>
         </div>
-        <button class="button primary" type="submit">Prepare Message <span aria-hidden="true">&rarr;</span></button>
+        <button class="button primary" type="submit">Send message <span aria-hidden="true">&rarr;</span></button>
         <p class="support-form-status" role="status"></p>
-        <p class="support-demo-note">Prepare your message below, then share it through our social profiles. This form does not send messages.</p>
-        <section class="support-draft" hidden><hr><h3>Your message draft</h3><p></p><a class="text-link" href="pages/contact.html">Contact details &amp; FAQ &rarr;</a></section>
+        <p class="support-demo-note">Your message is saved privately for the store team. Keep the reference number after submitting.</p>
+        <section class="support-draft" hidden><hr><h3>Message received</h3><p></p><a class="text-link" href="pages/contact.html">Contact details &amp; FAQ &rarr;</a></section>
       </form>
 
       <aside class="support-panel">
@@ -172,7 +172,7 @@ Find our social profiles below for direct contact.
   <script src="js/product-descriptions.js?v=20261031-colors-v4"></script>
   <script src="js/catalog-updates.js?v=20261103-color-stock"></script>
   <script src="js/site-experience.js?v=20261102-python-search"></script>
-  <script src="js/app.js?v=20261130-server-records"></script>
-  <script src="js/support-form.js"></script>
+  <script src="js/app.js?v=20261130-local-chat"></script>
+  <script src="js/support-form.js?v=20261130-submissions"></script>
 </body>
 </html>

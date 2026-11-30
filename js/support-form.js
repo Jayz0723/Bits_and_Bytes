@@ -39,7 +39,7 @@ if (photoInput) {
     image.src = photoUrl;
     preview.querySelector("figcaption").textContent = file.name;
     preview.hidden = false;
-    photoStatus.textContent = "Photo ready for local preview. It has not been uploaded.";
+    photoStatus.textContent = "Photo ready. It will be resized and sent when you submit the message.";
   });
   document.getElementById("removeSupportPhoto").addEventListener("click", () => {
     photoInput.value = "";
@@ -55,23 +55,64 @@ if (startRequest) startRequest.addEventListener("click", () => {
   document.getElementById("message").focus();
 });
 
-document.querySelectorAll("[data-support-form]").forEach((form) => {
-  form.addEventListener("submit", (event) => {
+// Every online submission is acknowledged only after the server saves it.
+function supportRequestId() {
+  const bytes = crypto.getRandomValues(new Uint8Array(16));
+  bytes[6] = (bytes[6] & 15) | 64; bytes[8] = (bytes[8] & 63) | 128;
+  const hex = [...bytes].map(n => n.toString(16).padStart(2, '0')).join('');
+  return [hex.slice(0,8),hex.slice(8,12),hex.slice(12,16),hex.slice(16,20),hex.slice(20)].join('-');
+}
+async function supportPhotoData() {
+  const file = photoInput?.files[0];
+  if (!file) return '';
+  if (!['image/jpeg','image/png','image/webp'].includes(file.type) || file.size > 5*1024*1024) throw new Error('Choose a JPG, PNG or WebP image up to 5 MB.');
+  const image = new Image();
+  const url = URL.createObjectURL(file);
+  try {
+    image.src = url; await image.decode();
+    const canvas = document.createElement('canvas');
+    const scale = Math.min(1,512/Math.max(image.naturalWidth,image.naturalHeight));
+    canvas.width = Math.max(1,Math.round(image.naturalWidth*scale));
+    canvas.height = Math.max(1,Math.round(image.naturalHeight*scale));
+    const context = canvas.getContext('2d');
+    context.fillStyle = '#fff'; context.fillRect(0,0,canvas.width,canvas.height);
+    context.drawImage(image,0,0,canvas.width,canvas.height);
+    for (const quality of [.85,.65,.45,.25]) {
+      const data = canvas.toDataURL('image/jpeg',quality);
+      if (data.length <= 80023) return data;
+    }
+    throw new Error('This photo is too detailed. Choose a smaller image.');
+  } finally { URL.revokeObjectURL(url); }
+}
+document.querySelectorAll('[data-support-form]').forEach(form => {
+  let busy = false, previousPayload = '', requestId = '';
+  form.addEventListener('submit', async event => {
     event.preventDefault();
-    if (!form.reportValidity()) return;
-    const values = new FormData(form);
-    const draft = form.querySelector(".support-draft");
-    // textContent prevents user-entered markup from becoming HTML.
-    draft.querySelector("p").textContent = [
-      "From: " + values.get("name").trim(),
-      "Email: " + values.get("email").trim(),
-      "Topic: " + values.get("topic"),
-      ...(photoInput?.files[0] ? ["Local attachment: " + photoInput.files[0].name + " (not uploaded)"] : []),
-      "",
-      values.get("message").trim()
-    ].join("\n");
-    draft.hidden = false;
-    form.querySelector(".support-form-status").textContent = "Your draft is ready. No message has been sent.";
+    if (busy || !form.reportValidity()) return;
+    const status = form.querySelector('.support-form-status');
+    if (!/^https?:$/.test(location.protocol)) { status.textContent = 'Open the website through the store server to send this message.'; return; }
+    busy = true;
+    const button = form.querySelector('[type="submit"]');button.disabled = true;
+    status.textContent = 'Sending your message…';
+    form.querySelector('.support-draft').hidden = true;
+    try {
+      const values = new FormData(form);
+      const body = {name:values.get('name').trim(),email:values.get('email').trim(),topic:values.get('topic'),message:values.get('message').trim(),photo:await supportPhotoData()};
+      const payload = JSON.stringify(body);
+      if (payload !== previousPayload) { requestId = supportRequestId(); previousPayload = payload; }
+      const response = await fetch('/api/support',{method:'POST',credentials:'same-origin',headers:{'Content-Type':'application/json'},body:JSON.stringify({...body,requestId}),signal:AbortSignal.timeout(20000)});
+      const result = await response.json();
+      if (!response.ok) throw new Error(result.error || 'The message could not be saved.');
+      const draft = form.querySelector('.support-draft');
+      draft.querySelector('h3').textContent = 'Message received';
+      draft.querySelector('p').textContent = 'Reference: '+result.message.id+'\nTopic: '+body.topic+'\n'+body.message;
+      draft.hidden = false;
+      status.textContent = 'Your message is saved for the store team. Reference: '+result.message.id+'. This confirmation is not an email notification.';
+      document.getElementById('removeSupportPhoto')?.click();
+      form.reset(); previousPayload = ''; requestId = '';
+    } catch(error) {
+      status.textContent = (error.name === 'TimeoutError' ? 'The connection timed out. Retry to check whether your message was saved.' : error.message || 'Cannot reach the store server.')+' Your form has been kept so you can retry.';
+    } finally { busy = false; button.disabled = false; }
   });
 });
 

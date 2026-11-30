@@ -1,6 +1,6 @@
 // Server-rendered record pages: customer data is queried only after owner authorization.
 const escape = value => String(value ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const sections = {orders:'Orders', users:'Users', addresses:'Addresses', chats:'Chats', returns:'Returns', activity:'Activity'};
+const sections = {messages:'Messages', orders:'Orders', users:'Users', addresses:'Addresses', chats:'Chats', returns:'Returns', activity:'Activity'};
 const money = value => new Intl.NumberFormat('en-PH',{style:'currency',currency:'PHP'}).format(Number(value)||0);
 const date = value => value ? new Date(value).toLocaleString('en-PH',{timeZone:'Asia/Manila',dateStyle:'medium',timeStyle:'short'}) : 'Not recorded';
 const cell = value => `<td>${escape(value)}</td>`;
@@ -14,6 +14,7 @@ function createAdminPages(db) {
   db.exec('CREATE TABLE IF NOT EXISTS owner_accounts (user_id INTEGER PRIMARY KEY REFERENCES users(id) ON DELETE CASCADE)');
   const isOwner = user => Boolean(user && db.prepare('SELECT 1 FROM owner_accounts WHERE user_id=?').get(user.id));
   const definitions = {
+    messages: {table:'support_messages r', select:'r.id,r.name,r.email,r.topic,r.message,r.created_at,length(r.photo) AS has_photo', search:'r.id || r.name || r.email || r.topic || r.message',sort:'r.created_at DESC, r.id',headers:['Reference / date','Customer','Topic / message','Attachment'],row:r=>cell(r.id+'\n'+date(r.created_at))+cell(r.name+'\n'+r.email)+cell(r.topic+'\n'+r.message)+(r.has_photo?`<td><a href="/api/support-attachment?id=${encodeURIComponent(r.id)}" target="_blank" rel="noopener">View photo ↗</a></td>`:cell('No attachment'))},
     orders: {table:'orders r JOIN users u ON u.id=r.user_id',select:'r.*, u.name AS customer, u.email',search:'r.id || r.body || u.email',sort:'r.created_at DESC, r.id',headers:['Order / date','Customer','Total / payment','Items and delivery'],row:r=>{
       const o=JSON.parse(r.body);
       return cell(o.id+'\n'+date(o.createdAt))+cell(r.customer+'\n'+r.email)+cell(money(o.total)+'\n'+o.paymentMethod+'\n'+o.paymentStatus)+`<td><details><summary>${o.items.length} item(s) · View details</summary>${o.items.map(i=>detail(`${i.quantity} × ${i.name}`,money(i.price*i.quantity))).join('')}${detail('Recipient',Object.values(o.recipient||{}).filter(Boolean).join(' '))}${detail('Delivery',[o.address?.street,o.address?.lineTwo,o.address?.barangay,o.address?.city,o.address?.province,o.address?.postalCode,o.address?.country].filter(Boolean).join(', '))}${detail('Contact',o.contact?.phone)}${detail('Fulfillment',o.delivery?.label)}${detail('Progress',(o.delivery?.method==='pickup'?['Order recorded','Preparing items','Ready for collection','Collection arranged','Collected']:['Order recorded','Preparing items','Dispatched','Out for delivery','Delivered'])[o.events.at(-1)?.step || 0])}${detail('Payment reference',o.paymentReference||'Not confirmed')}</details></td>`;

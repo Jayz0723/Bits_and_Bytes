@@ -32,7 +32,7 @@ const { chromium } = require('./browser.cjs');
   await assert.rejects(chat(request, 'test'), error => error.status === 429);
 
   let calls = 0, previous;
-  const server = createStoreServer(':memory:', { chat: { apiKey: 'test-only-secret', fetchImpl: async (_url, options) => {
+  const server = createStoreServer(':memory:', { chat: { mode: 'ai', apiKey: 'test-only-secret', fetchImpl: async (_url, options) => {
     previous = JSON.parse(options.body);
     calls++;
     await new Promise(resolve => setTimeout(resolve, 200));

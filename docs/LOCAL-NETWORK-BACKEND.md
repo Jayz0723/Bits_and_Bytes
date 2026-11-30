@@ -39,6 +39,7 @@ Orders are durable records, not proof of payment. Cards, GCash and Maya remain *
 
 Open `/admin` for the dashboard, or go straight to a record list:
 
+- `/messages` — submitted contact/support messages and private photo attachments.
 - `/orders` — customer orders, totals, payment state, items, contact and delivery details. `/list` is an alias.
 - `/users` — registered user IDs, names, emails and registration dates when recorded. No passwords or password hashes are displayed.
 - `/addresses` — saved customer addresses and default-address labels.
@@ -67,6 +68,7 @@ python backend/manage.py users
 python backend/manage.py orders
 python backend/manage.py activity
 python backend/manage.py returns
+python backend/manage.py messages
 python backend/manage.py backup data/backups/store-backup.sqlite
 ```
 
@@ -90,11 +92,13 @@ Use `--database PATH` before the command if `DATABASE_FILE` points elsewhere. Th
 
 ## Chat
 
-Keep `OPENAI_API_KEY` only in the host's `.env`, with `OPENAI_MODEL`. Restart the server after changing it. The API key is never sent to browsers. AI replies need internet connectivity and available API credits. Tests use a mock provider; they do not spend API credits.
+Keep `OPENAI_API_KEY` only in the host's `.env`, with `OPENAI_MODEL`. Restart the server after changing it. The API key is never sent to browsers. Set `CHAT_MODE=local` for basic catalog and FAQ guidance without API calls. Set `CHAT_MODE=auto` to use OpenAI with a local fallback on service/quota failure, or `CHAT_MODE=ai` for AI-only operation. Restart after changes. The local guide is rule-based and has limited language understanding. AI replies need internet connectivity and available API credits. Tests use a mock provider; they do not spend API credits.
 
 ## Checks
 
 ```powershell
+node tests/check-support-records.cjs
+node tests/check-support-design.cjs
 node tests/check-admin-pages.cjs
 node tests/check-server-records.cjs
 node tests/check-database.cjs
@@ -102,3 +106,9 @@ node tests/check-ai-chat.cjs
 ```
 
 These use separate temporary databases, not your customer database. They check restart persistence, ownership, duplicate requests, tampered prices, shared addresses, chat history and checkout.
+
+## Form submission records
+
+Contact and homepage support forms now POST to `/api/support`, validate on the server, and show a reference only after saving. Optional photos are resized to JPEG (up to 512 pixels / 60 KB) and stored in SQLite; view them through the owner-only `/messages` page. Failed submissions retain their fields. Retrying the same request does not create a duplicate. Guest submissions are supported, with rate limits. There are no automatic email notifications.
+
+Registration/login, profile edits/photos, saved addresses, checkout orders and return requests use their existing database endpoints. Search/filter forms only search; quick-order and PC-builder controls add selections to the cart, and those items become database orders at confirmed checkout. This avoids creating orders from unfinished selections.

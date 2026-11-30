@@ -4,7 +4,7 @@ const {createStoreServer}=require('../server.cjs');
 const {loadShopRules}=require('../records-service.cjs');
 (async()=>{
  const folder=fs.mkdtempSync(path.resolve('tmp/records-test-'));const file=path.join(folder,'store.sqlite');
- const options={chat:{apiKey:'test-key',fetchImpl:async()=>({ok:true,json:async()=>({output:[{type:'message',content:[{type:'output_text',text:'Test server reply'}]}]})})}};
+ const options={chat:{mode:'ai',apiKey:'test-key',fetchImpl:async()=>({ok:true,json:async()=>({output:[{type:'message',content:[{type:'output_text',text:'Test server reply'}]}]})})}};
  let server;let origin;
  async function start(){server=createStoreServer(file,options);server.listen(0,'0.0.0.0');await once(server,'listening');origin='http://127.0.0.2:'+server.address().port;}
  async function call(route,method='GET',body,cookie=''){const r=await fetch(origin+route,{method,headers:{'Content-Type':'application/json',Cookie:cookie},...(body?{body:JSON.stringify(body)}:{})});return {status:r.status,data:await r.json(),cookie:r.headers.get('set-cookie')?.split(';')[0]};}

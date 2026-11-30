@@ -6,7 +6,8 @@
     "start": "node server.cjs",
     "test:database": "node tests/check-database.cjs",
     "test:records": "node tests/check-server-records.cjs",
-    "test:admin": "node tests/check-admin-pages.cjs"
+    "test:admin": "node tests/check-admin-pages.cjs",
+    "test:forms": "node tests/check-support-records.cjs"
   },
   "engines": {
     "node": ">=24"
