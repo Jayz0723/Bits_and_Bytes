@@ -1626,7 +1626,13 @@ function wirePromoCarousel() {
   pause.type = "button";
   pause.id = "promoPause";
   pause.className = "promo-pause";
-  carousel.append(pause);
+  // Keep the progress indicators and playback control together at every width.
+  const controls = document.createElement("div");
+  controls.className = "promo-control-dock";
+  controls.setAttribute("role", "group");
+  controls.setAttribute("aria-label", "Promotion playback controls");
+  controls.append(dots, pause);
+  carousel.append(controls);
 
   dots.innerHTML = slides.map((_, index) => `
     <button type="button" data-promo-slide="${index}" aria-label="Show promotion ${index + 1}"><span></span></button>
