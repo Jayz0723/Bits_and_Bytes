@@ -1,3 +1,4 @@
+const {initializeLists,saveSelection}=require('./record-lists.cjs');
 // Small local server: static shop files, password-checked accounts and SQLite addresses.
 const http = require('node:http');
 const os = require('node:os');
@@ -31,6 +32,7 @@ function createStoreServer(databaseFile = path.join(root, 'data/store.sqlite'), 
   db.exec('CREATE TABLE IF NOT EXISTS profile_photos (user_id INTEGER PRIMARY KEY REFERENCES users(id) ON DELETE CASCADE, photo TEXT NOT NULL)');
   const records = createRecords(db);
   const support = createSupportRecords(db);
+  initializeLists(db);
   const adminPages = createAdminPages(db);
   const attempts = new Map();
   const tokenHash = token => crypto.createHash('sha256').update(token).digest('hex');
@@ -144,6 +146,14 @@ function createStoreServer(databaseFile = path.join(root, 'data/store.sqlite'), 
           return reply(200, { user: null, book: { addresses: [], defaultId: '', revision: 0 } });
         }
         if (!user) throw fail('Please sign in to your account.', 401);
+        if (pathname === '/api/shopping-selection' && req.method === 'PUT') return reply(200,saveSelection(db,user,await readBody(req)));
+        if (pathname === '/api/owner-photo' && req.method === 'GET') {
+          if (!db.prepare('SELECT 1 FROM owner_accounts WHERE user_id=?').get(user.id)) throw fail('Owner access required.',403);
+          const id=new URL(req.url,'http://localhost').searchParams.get('id');
+          const photo=db.prepare('SELECT photo FROM profile_photos WHERE user_id=?').get(id)?.photo;
+          if (!photo) throw fail('Photo not found.',404);
+          res.writeHead(200,{'Content-Type':'image/jpeg','Cache-Control':'no-store, private'});res.end(Buffer.from(photo.slice(23),'base64'));return;
+        }
         if (pathname === '/api/orders' && req.method === 'GET') return reply(200, {orders:records.list(user),returns:records.returns(user)});
         if (pathname === '/api/orders' && req.method === 'POST') return reply(201, {order:records.create(user,await readBody(req))});
         if (pathname === '/api/returns' && req.method === 'POST') return reply(201,{request:records.requestReturn(user,await readBody(req))});

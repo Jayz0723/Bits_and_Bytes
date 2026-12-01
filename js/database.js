@@ -92,3 +92,16 @@ if (typeof crypto.randomUUID !== 'function') {
     return [hex.slice(0,8),hex.slice(8,12),hex.slice(12,16),hex.slice(16,20),hex.slice(20)].join('-');
   };
 }
+
+// Owner-visible snapshots of explicit signed-in shopping changes, never payment totals.
+let selectionQueue = Promise.resolve();
+function recordShoppingSelection(kind, items) {
+  if (!storeDatabase.enabled || !storeDatabase.user) return;
+  const owner = storeDatabase.user.email;
+  const clean = items.slice(0,100).map(item => typeof item==='string' ? {id:item} :
+    ({id:item.id,name:item.name,variant:item.variantId||item.variant||'',quantity:item.quantity||1}));
+  selectionQueue = selectionQueue.then(async () => {
+    if (storeDatabase.user?.email !== owner) return;
+    await storeDatabase.request('/api/shopping-selection','PUT',{kind,items:clean});
+  }).catch(() => { console.warn('Shopping snapshot was not saved; your local selection is still available.'); });
+}

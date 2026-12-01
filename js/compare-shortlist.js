@@ -27,6 +27,7 @@
     } catch { /* The shortlist still works while this page stays open. */ }
   }
   function save() {
+    if (typeof recordShoppingSelection === "function") recordShoppingSelection("comparison", selected);
     try { localStorage.setItem(storageKey, JSON.stringify(selected)); } catch { /* Storage may be disabled. */ }
   }
   function node(tag, className, text) {

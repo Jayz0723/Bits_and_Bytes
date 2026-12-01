@@ -18,6 +18,7 @@ function getCart() {
 
 function saveCart(cart) {
   localStorage.setItem("bitsAndBytesCart", JSON.stringify(cart));
+  if (typeof recordShoppingSelection === "function") recordShoppingSelection("cart", cart);
   updateCartCount();
 }
 
@@ -46,6 +47,7 @@ function adoptGuestWishlist() {
 
 function saveWishlist(wishlist) {
   localStorage.setItem(wishlistStorageKey(), JSON.stringify(wishlist));
+  if (typeof recordShoppingSelection === "function") recordShoppingSelection("wishlist", wishlist);
   updateWishlistCount();
   window.dispatchEvent(new Event("store-wishlist-change"));
 }
