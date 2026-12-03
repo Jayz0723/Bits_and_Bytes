@@ -20,3 +20,7 @@ document.getElementById('ownerSignOut')?.addEventListener('click',async event=>{
     location.reload();
   } catch {button.disabled=false;button.textContent='Retry sign out';}
 });
+
+// Navigation and refresh preserve the server-side authorization checks.
+document.getElementById('recordPage')?.addEventListener('change',event=>{location.assign(event.target.value);});
+document.getElementById('refreshRecords')?.addEventListener('click',()=>location.reload());

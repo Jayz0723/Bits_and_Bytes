@@ -30,3 +30,9 @@ Recently viewed products, search/filter text, language/currency/music preference
 The no-credit guide asks for a category and budget, retains recent context, applies the latest stated budget/category, offers cheaper matches and shows catalog specifications on request. It does not invent benchmarks or access private customer records. `CHAT_MODE=local` makes no OpenAI requests; `auto` uses AI with a local fallback. Full AI still requires available API quota.
 
 Checks: `node tests/check-record-lists.cjs`, `node tests/check-admin-pages.cjs`, `node tests/check-support-records.cjs`, `node tests/check-server-records.cjs`, `node tests/check-database.cjs`, `node tests/check-ai-chat.cjs`.
+
+## Using the owner workspace
+
+Navigation is grouped by sales, customers, catalog and administration. On phones use the “Go to record page” selector. Refresh records reloads the current list and keeps its URL filters.
+
+Orders support customer/name/reference search, an exact payment-status filter, and newest/oldest/highest-total sorting. Pagination preserves the selected filters. The three summary cards describe all orders, not just the filtered results. Expand “View details” for items, totals, recipient, contact and recorded progress. Phone layouts show stacked order cards. These controls only change the view; they do not confirm payments or advance delivery.
