@@ -214,12 +214,40 @@ if (require.main === module) {
   const port = Number(process.env.PORT) || 4173;
   const host = process.env.HOST || '0.0.0.0';
   const server = createStoreServer(process.env.DATABASE_FILE || path.join(root,'data/store.sqlite'));
-  server.on('error', error => { console.error(error.code === 'EADDRINUSE' ? `Port ${port} is already in use. Stop the other server or set PORT to another number.` : error.message); process.exitCode = 1; });
-  server.listen(port, host, () => {
+  // Recognize an existing storefront without sending credentials or following redirects.
+  async function isStore(address) {
+    const base = `http://${address}:${port}`;
+    const options = { redirect: 'error', signal: AbortSignal.timeout(2000) };
+    try {
+      const response = await fetch(base + '/api/session', options);
+      if (!response.ok) return false;
+      const session = await response.json();
+      if (session.user !== null || !Array.isArray(session.book?.addresses) || !Array.isArray(session.orders)) return false;
+      const page = await fetch(base + '/', options);
+      return page.ok && (await page.text()).includes('<title>Bits and Bytes | PC and Laptop Store</title>');
+    } catch {
+      return false;
+    }
+  }
+
+  const wildcard = host === '0.0.0.0' || host === '::';
+  const localHost = host.includes(':') ? `[${host}]` : host;
+  server.on('error', async error => {
+    if (error.code === 'EADDRINUSE') {
+      const address = wildcard ? (host === '::' ? '[::1]' : '127.0.0.1') : localHost;
+      if (await isStore(address)) return printAddresses(true);
+      console.error(`Port ${port} is busy and Bits & Bytes could not be verified. Set PORT to another number or stop the other server.`);
+    } else {
+      console.error(error.message);
+    }
+    process.exitCode = 1;
+  });
+  server.listen(port, host, () => printAddresses(false));
+
+  async function printAddresses(existing) {
     console.log('\n========================================');
-    console.log('  BITS & BYTES - WEBSITE IS RUNNING');
+    console.log(existing ? '  BITS & BYTES - WEBSITE IS ALREADY RUNNING' : '  BITS & BYTES - WEBSITE IS RUNNING');
     console.log('========================================');
-    const localHost = host.includes(':') ? `[${host}]` : host;
     console.log(`On this computer: http://${host === '0.0.0.0' || host === '::' ? 'localhost' : localHost}:${port}`);
     let foundNetwork = false;
     if (host === '0.0.0.0' || host === '::') {
@@ -227,6 +255,7 @@ if (require.main === module) {
       for (const [name, adapter] of Object.entries(os.networkInterfaces())) for (const info of adapter || []) {
         if ((info.family === 'IPv4' || info.family === 4) && !info.internal && !seen.has(info.address)) {
           seen.add(info.address);
+          if (existing && !await isStore(info.address)) continue;
           console.log(`Phone / same network (${name}): http://${info.address}:${port}`);
           foundNetwork = true;
         }
@@ -238,7 +267,9 @@ if (require.main === module) {
     if (!foundNetwork) console.log('No LAN address available. Connect to Wi-Fi and use HOST=0.0.0.0 for phone access.');
     console.log('Owner records: /admin (owner sign-in required)');
     console.log('Use your Wi-Fi/Ethernet address on a phone connected to the same network.');
-    console.log('Keep this terminal running. Press Ctrl+C to stop the website.\n');
-  });
+    console.log(existing
+      ? 'Using the existing server. You can close this terminal.\n'
+      : 'Keep this terminal running. Press Ctrl+C to stop the website.\n');
+  }
 }
 module.exports = { createStoreServer };
