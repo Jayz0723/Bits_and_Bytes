@@ -1674,10 +1674,22 @@ function wireFoldableNavigation() {
 
     nav.classList.add('foldable-nav');
     nav.innerHTML = `
-    <button class="nav-toggle" type="button" aria-expanded="false" aria-controls="primaryNavMenu">Menu</button>
+    <button class="nav-toggle" type="button" aria-label="Main menu" aria-expanded="false" aria-controls="primaryNavMenu">
+      <svg aria-hidden="true" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+        <path class="nav-bars" d="M3 5h18M3 12h18M3 19h18"/><path class="nav-cross" d="m5 5 14 14M19 5 5 19"/>
+      </svg>
+    </button>
     <div class="nav-menu" id="primaryNavMenu">
       <a class="nav-brand" href="index.html" aria-label="Bits and Bytes home"><img src="images/branding/bitsandbyteslogo.png" alt=""><span>Bits &amp; Bytes</span></a>
       ${linkMarkup('index.html', 'nav-home')}
+      <div class="mobile-nav-links">
+        <a href="pages/products.html">Shop</a>
+        ${linkMarkup('pages/about.html')}
+        ${linkMarkup('pages/contact.html')}
+        <a href="pages/wishlist.html">Wishlist</a>
+        <a href="pages/cart.html">Cart</a>
+        ${linkMarkup('pages/login.html')}
+      </div>
       ${shopMarkup}
       ${groupMarkup('Explore', ['pages/articles.html', 'pages/components.html', 'pages/about.html', 'pages/downloads.html'])}
       ${groupMarkup('Support', ['pages/contact.html', 'pages/tracking.html', 'pages/profile.html', 'pages/login.html'])}
@@ -1698,6 +1710,18 @@ function wireFoldableNavigation() {
 
     const toggle = nav.querySelector('.nav-toggle');
     const menu = nav.querySelector('.nav-menu');
+    const closeMenu = () => {
+        nav.classList.remove('is-open');
+        toggle.setAttribute('aria-expanded', 'false');
+        nav.querySelectorAll('.nav-group[open]').forEach((group) => (group.open = false));
+    };
+    document.addEventListener('keydown', (event) => {
+        if (event.key === 'Escape' && nav.classList.contains('is-open')) {
+            closeMenu();
+            toggle.focus();
+        }
+    });
+    window.matchMedia('(max-width: 760px)').addEventListener('change', closeMenu);
     toggle.addEventListener('click', () => {
         const isOpen = nav.classList.toggle('is-open');
         toggle.setAttribute('aria-expanded', String(isOpen));
@@ -1726,6 +1750,7 @@ function wireFoldableNavigation() {
         })
     );
     document.addEventListener('pointerdown', (event) => {
+        if (!nav.contains(event.target) && nav.classList.contains('is-open')) closeMenu();
         nav.querySelectorAll('.nav-group').forEach((group) => {
             if (!group.contains(event.target)) group.open = false;
         });
@@ -1742,7 +1767,7 @@ function wireFoldableNavigation() {
         const hash = pathname.endsWith('/wishlist.html') ? '#favorites' : current.hash;
         if (accountPage) pathname = pathname.replace(/\/(login|wishlist)\.html$/, '/profile.html');
         const anchors = [
-            ...nav.querySelectorAll('a:not(.nav-brand):not(.mobile-store-brand):not(.cart-pill)'),
+            ...nav.querySelectorAll('a:not(.mobile-nav-links a, .nav-brand, .mobile-store-brand, .cart-pill)'),
         ];
         anchors.forEach((link) => {
             link.classList.remove('active');
