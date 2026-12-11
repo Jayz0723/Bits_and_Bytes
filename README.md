@@ -123,6 +123,17 @@ Direct HTML previews retain browser-only accounts and tab-based sign-in.
 
 Run `npm start` with Node.js 24+, then open `http://localhost:4173` for SQLite-backed accounts and address books. Opening HTML files directly uses browser-only storage. See [Database and overseas setup](docs/DATABASE-AND-OVERSEAS.md) for shipping settings, database location, and deployment limitations.
 
+### Local JSON records
+
+Open `data/json/` in VS Code while running the store. Each file contains an indented JSON array, like the Python lesson. SQLite remains the source of truth. The server rebuilds the files on startup, refreshes affected lists after submissions, and checks for changes from the Python owner tools every five seconds. Editing a JSON file does not change the store.
+
+- `orders.json` includes items, delivery details, discounts and payment status. `returns.json` and `reservations.json` track returns and reserved stock.
+- `users.json`, `addresses.json` and `activity.json` contain accounts, saved address books and activity including logins.
+- `chats.json` and `support.json` contain conversations and contact form submissions.
+- `catalog.json` contains products and `shopping.json` contains each account's latest cart, wishlist and comparison selections.
+
+Keep the data directory private. These files contain customer information and are excluded from Git. Use the store server to serve the site. A generic static server could expose the data directory.
+
 Contact and homepage support messages now save to the database, with a reference number and optional photo. Owners can review them at `/messages`. For no-credit chat, set `CHAT_MODE=local` in the private `.env` and restart the server; this uses a limited store guide rather than AI. See [LAN records and chat setup](docs/LOCAL-NETWORK-BACKEND.md).
 
 See [record coverage](docs/RECORD-COVERAGE.md) for every owner list and which browser-only features do not create central records.

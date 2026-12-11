@@ -1,4 +1,5 @@
 const {initializeLists,saveSelection}=require('./record-lists.cjs');
+const { attachJsonRecords } = require('./json-records.cjs');
 // Small local server: static shop files, password-checked accounts and SQLite addresses.
 const http = require('node:http');
 const os = require('node:os');
@@ -78,7 +79,11 @@ function createStoreServer(databaseFile = path.join(root, 'data/store.sqlite'), 
   const server = http.createServer(async (req, res) => {
     res.setHeader('X-Content-Type-Options', 'nosniff');
     res.setHeader('Referrer-Policy', 'strict-origin-when-cross-origin');
-    const reply = (status, body) => { res.writeHead(status, { 'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': 'no-store' }); res.end(JSON.stringify(body)); };
+    const reply = (status, body) => {
+      if (req.method !== 'GET') refreshJson();
+      res.writeHead(status, { 'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': 'no-store' });
+      res.end(JSON.stringify(body));
+    };
     try {
       const pathname = new URL(req.url, 'http://localhost').pathname;
       if (adminPages(pathname, req, res, account(req))) return;
@@ -207,6 +212,7 @@ function createStoreServer(databaseFile = path.join(root, 'data/store.sqlite'), 
       fs.createReadStream(filename, { start, end }).on('error', () => res.destroy()).pipe(res);
     } catch (error) { reply(error.status || 500, { error: error.status ? error.message : 'The store could not complete this request. Please try again.' }); }
   });
+  const refreshJson = attachJsonRecords(server, db, databaseFile);
   server.on('close', () => db.close());
   return server;
 }

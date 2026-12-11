@@ -10,6 +10,9 @@ const {loadShopRules}=require('../records-service.cjs');
  async function call(route,method='GET',body,cookie=''){const r=await fetch(origin+route,{method,headers:{'Content-Type':'application/json',Cookie:cookie},...(body?{body:JSON.stringify(body)}:{})});return {status:r.status,data:await r.json(),cookie:r.headers.get('set-cookie')?.split(';')[0]};}
  await start();
  try {
+  const jsonFile=name=>path.join(folder,'json',name+'.json');
+  const readList=name=>JSON.parse(fs.readFileSync(jsonFile(name),'utf8'));
+  assert.deepEqual(readList('orders'),[]);
   const one=await call('/api/register','POST',{name:'First buyer',email:'one@example.com',password:'test-password-123'});assert.equal(one.status,200);
   const two=await call('/api/register','POST',{name:'Second buyer',email:'two@example.com',password:'test-password-456'});assert.equal(two.status,200);
   const p=loadShopRules().catalog.find(p=>p.id==='part-msi-a650bn');
@@ -44,7 +47,18 @@ const {loadShopRules}=require('../records-service.cjs');
   assert.equal((await call('/api/chat-history','GET',null,two.cookie)).data.messages.length,0);
   const book={revision:0,defaultId:'home',addresses:[{id:'home',label:'Home',recipient:input.recipient,phone:input.contact.phone,address:input.address}]};
   assert.equal((await call('/api/addresses','PUT',book,one.cookie)).status,200);
+  assert.deepEqual(Object.keys(readList('users')[0]).sort(),['email','id','name']);
+  assert.equal(readList('orders').length,3);
+  assert.deepEqual(readList('orders')[0],saved.data.order);
+  assert.deepEqual(readList('addresses')[0].addresses,book.addresses);
+  assert.equal(readList('chats')[0].message,'Which laptop?');
+  assert.equal((await fetch(origin+'/data/json/orders.json')).status,404);
+  const cart={kind:'cart',items:[{id:p.id,quantity:1}]};
+  assert.equal((await call('/api/shopping-selection','PUT',cart,one.cookie)).status,200);
+  assert.equal(readList('shopping')[0].items[0].id,p.id);
+  fs.unlinkSync(jsonFile('orders'));
   await new Promise(resolve=>server.close(resolve));await start();
+  assert.equal(readList('orders').length,3);
   const login=await call('/api/login','POST',{email:'one@example.com',password:'test-password-123'});assert.equal(login.status,200);assert.equal(login.data.orders.length,3);assert.equal(login.data.book.addresses.length,1);
   assert.equal((await call('/api/chat-history','GET',null,login.cookie)).data.messages.length,1);
   const {execFileSync}=require('node:child_process');
@@ -59,6 +73,8 @@ const {loadShopRules}=require('../records-service.cjs');
   const otherLogin=await call('/api/login','POST',{email:'two@example.com',password:'test-password-456'});
   assert.equal((await call('/api/returns','PATCH',{id:request.data.request.id},otherLogin.cookie)).status,404);
   assert.equal((await call('/api/returns','PATCH',{id:request.data.request.id},login.cookie)).data.request.status,'Withdrawn');
+  assert.equal(readList('orders')[0].paymentStatus,'Paid');
+  assert.equal(readList('returns')[0].status,'Withdrawn');
   const backup=path.join(folder,'backup.sqlite');manage('backup',backup);assert.ok(fs.statSync(backup).size>0);
   console.log('Passed shared records: restart persistence, login, address book, isolated orders/chat, tampered totals, stock limits, duplicate requests, cross-site rejection, private-file protection.');
  }finally{await new Promise(resolve=>server.close(resolve));}
