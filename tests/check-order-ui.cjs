@@ -22,11 +22,18 @@ const { chromium } = require('./browser.cjs');
         });
         const cookie = res.headers.get('set-cookie').split(';')[0];
         const db = new DatabaseSync(file);
+        const advance = (step) => fetch(origin + '/api/order-fulfillment', {
+            method: 'PATCH',
+            headers: { Cookie: cookie, 'Content-Type': 'application/json' },
+            body: JSON.stringify({ id: 'BB-000', step }),
+        });
+        assert.equal((await advance(1)).status, 403);
         db.prepare('INSERT INTO owner_accounts VALUES(1)').run();
         for (let i = 0; i < 28; i++) {
             const createdAt = new Date(Date.UTC(2026, 10, 1, i)).toISOString();
             const order = {
                 id: 'BB-' + String(i).padStart(3, '0'),
+                accountEmail: 'owner@example.com',
                 createdAt,
                 total: 1000 + i,
                 subtotal: 1000 + i,
@@ -48,7 +55,8 @@ const { chromium } = require('./browser.cjs');
             );
         }
         browser = await chromium.launch({ channel: 'msedge', headless: true });
-        const page = await browser.newPage();
+        const context = await browser.newContext();
+        const page = await context.newPage();
         const errors = [];
         page.on('pageerror', (e) => errors.push(e.message));
         await page
@@ -68,6 +76,25 @@ const { chromium } = require('./browser.cjs');
         assert.equal(await page.locator('.record-empty').count(), 1);
         await page.goto(origin + '/orders?sort=oldest&q=BB-000');
         assert.equal(await page.locator('.order-main').count(), 1);
+        assert.equal((await advance(3)).status, 409);
+        await page.selectOption('.shipment-editor select', '1');
+        await Promise.all([
+            page.waitForNavigation(),
+            page.getByRole('button', { name: 'Save status' }).click(),
+        ]);
+        assert.match(await page.locator('.shipment-editor option:checked').innerText(), /Preparing items/);
+        assert.equal((await advance(1)).status, 409);
+        const exported = JSON.parse(fs.readFileSync(path.join(path.dirname(file), 'json/orders.json')));
+        assert.equal(exported.find((o) => o.id === 'BB-000').events.at(-1).status, 'Preparing items');
+        const tracking = await page.context().newPage();
+        await tracking.route(/^https?:/, (route) =>
+            route.request().url().startsWith(origin) ? route.continue() : route.abort()
+        );
+        await tracking.goto(origin + '/pages/tracking.html?order=BB-000');
+        await tracking.waitForFunction(() =>
+            document.getElementById('trackingCurrentStatus')?.textContent === 'Preparing your items'
+        );
+        await tracking.close();
         for (const width of [1440, 390, 320]) {
             await page.setViewportSize({ width, height: 1000 });
             await page.locator('summary').first().click();

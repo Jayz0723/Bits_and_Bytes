@@ -398,6 +398,29 @@ function createRecords(db) {
         activity(user, 'return.requested');
         return request;
     }
+    function advanceFulfillment(user, input) {
+        const { id, step } = input || {};
+        if (typeof id !== 'string' || !Number.isInteger(step) || step < 1 || step > 4)
+            throw fail('Choose the next fulfillment status.');
+        db.exec('BEGIN IMMEDIATE');
+        try {
+            const row = db.prepare('SELECT body FROM orders WHERE id=?').get(id);
+            if (!row) throw fail('Order not found.', 404);
+            const order = JSON.parse(row.body);
+            if (step !== order.events.length || order.events.at(-1)?.step !== step - 1)
+                throw fail('The status has changed. Refresh the orders page before updating.', 409);
+            const status = require('./order-ui.cjs').fulfillmentStages(order)[step];
+            order.events.push({ step, status, time: new Date().toISOString() });
+            db.prepare('UPDATE orders SET body=? WHERE id=?').run(JSON.stringify(order), id);
+            activity(user, 'owner.advance-order');
+            db.exec('COMMIT');
+            return { id, step, status };
+        } catch (error) {
+            db.exec('ROLLBACK');
+            throw error;
+        }
+    }
+
     function withdrawReturn(user, input) {
         const row = db
             .prepare('SELECT body FROM return_requests WHERE id=? AND user_id=?')
@@ -424,6 +447,7 @@ function createRecords(db) {
         returns,
         requestReturn,
         withdrawReturn,
+        advanceFulfillment,
     };
 }
 

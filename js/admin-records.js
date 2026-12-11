@@ -47,3 +47,26 @@ document.getElementById('recordPage')?.addEventListener('change', (event) => {
     location.assign(event.target.value);
 });
 document.getElementById('refreshRecords')?.addEventListener('click', () => location.reload());
+
+document.querySelectorAll('.shipment-editor').forEach((editor) => {
+    editor.addEventListener('submit', async (event) => {
+        event.preventDefault();
+        const button = editor.querySelector('button');
+        const message = editor.querySelector('[role="status"]');
+        button.disabled = true;
+        message.textContent = 'Saving…';
+        try {
+            const response = await fetch('/api/order-fulfillment', {
+                method: 'PATCH',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ id: editor.dataset.order, step: Number(editor.elements.step.value) }),
+            });
+            const result = await response.json();
+            if (!response.ok) throw new Error(result.error || 'Could not update the status.');
+            location.reload();
+        } catch (error) {
+            message.textContent = error.message;
+            button.disabled = false;
+        }
+    });
+});

@@ -338,6 +338,12 @@ function createStoreServer(databaseFile = path.join(root, 'data/store.sqlite'), 
                     });
                 }
                 if (!user) throw fail('Please sign in to your account.', 401);
+                if (pathname === '/api/order-fulfillment' && req.method === 'PATCH') {
+                    const input = await readBody(req);
+                    if (!db.prepare('SELECT 1 FROM owner_accounts WHERE user_id=?').get(user.id))
+                        throw fail('Owner access required.', 403);
+                    return reply(200, records.advanceFulfillment(user, input));
+                }
                 if (pathname === '/api/shopping-selection' && req.method === 'PUT')
                     return reply(200, saveSelection(db, user, await readBody(req)));
                 if (pathname === '/api/owner-photo' && req.method === 'GET') {

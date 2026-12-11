@@ -644,3 +644,18 @@ select:focus-visible {
         padding-inline: 14px;
     }
 }
+.shipment-editor {
+    display: grid;
+    gap: 6px;
+    margin-top: 8px;
+}
+
+.shipment-editor label {
+    display: grid;
+    gap: 4px;
+}
+
+.shipment-editor select {
+    max-width: 100%;
+    min-width: 0;
+}
