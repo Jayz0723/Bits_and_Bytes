@@ -26,7 +26,8 @@ function saveAddressBookEntry(entry, id = "", makeDefault = false) {
   if (!getSignedInUser()) throw new Error("Please sign in before saving addresses.");
   const city = philippineAddresses[entry.address?.province]?.[entry.address?.city];
   const domestic = deliveryCountry(entry.address) === "Philippines";
-  if (!entry.label?.trim() || !entry.recipient?.firstName?.trim() || !entry.recipient?.surname?.trim() || !validInternationalAddress(entry.address) || (domestic && (!entry.address?.barangay?.trim() || !city)) || !/^[+0-9() .-]{7,30}$/.test(entry.phone) || entry.phone.replace(/\D/g, "").length > 15) throw new Error("Complete the recipient, phone number, and delivery address.");
+  if (!entry.label?.trim() || !entry.recipient?.firstName?.trim() || !entry.recipient?.surname?.trim() || !validInternationalAddress(entry.address) || (domestic && !entry.address?.barangay?.trim()) || !/^[+0-9() .-]{7,30}$/.test(entry.phone) || entry.phone.replace(/\D/g, "").length > 15) throw new Error("Complete the recipient, phone number, and delivery address.");
+  if (!validContactPhone(entry.phone,deliveryCountry(entry.address)) || !validPersonName(entry.recipient.firstName) || !validPersonName(entry.recipient.surname)) throw new Error('Enter a valid name and phone number. Philippine mobiles require 11 digits starting with 09.');
   const book = getAddressBook();
   const index = book.addresses.findIndex(item => item.id === id);
   if (id && index < 0) throw new Error("This saved address is no longer available in your account.");
@@ -82,6 +83,7 @@ function fillDeliveryAddressForm(entry) {
   }
   const choose = (id, value) => {
     const select = document.getElementById(id);
+    if (value && ![...select.options].some(o=>o.value===value)) {const option=new Option(value,value);option.dataset.external='true';select.add(option);select.disabled=false;}
     select.value = value || "";
     select.dispatchEvent(new Event("change", { bubbles: true }));
   };

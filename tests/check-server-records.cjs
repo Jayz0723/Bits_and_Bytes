@@ -13,7 +13,7 @@ const {loadShopRules}=require('../records-service.cjs');
   const one=await call('/api/register','POST',{name:'First buyer',email:'one@example.com',password:'test-password-123'});assert.equal(one.status,200);
   const two=await call('/api/register','POST',{name:'Second buyer',email:'two@example.com',password:'test-password-456'});assert.equal(two.status,200);
   const p=loadShopRules().catalog.find(p=>p.id==='part-msi-a650bn');
-  const input={id:'BB-0123456789ABCDEF',items:[{id:p.id,productId:p.id,price:p.price,quantity:1}],recipient:{firstName:'First',surname:'Buyer'},contact:{email:'one@example.com',phone:'09123456789'},address:{street:'123 Example Street',province:'Metro Manila',city:'Quezon City',postalCode:'1100',country:'Philippines'},delivery:{method:'delivery',service:'standard'},paymentMethod:'Cash on Delivery',total:p.price+150};
+  const input={id:'BB-0123456789ABCDEF',items:[{id:p.id,productId:p.id,price:p.price,quantity:1}],recipient:{firstName:'First',surname:'Buyer'},contact:{email:'one@example.com',phone:'09123456789'},address:{street:'123 Example Street',province:'Metro Manila',city:'Quezon City',barangay:'Commonwealth',postalCode:'1100',country:'Philippines'},delivery:{method:'delivery',service:'standard'},paymentMethod:'Cash on Delivery',total:p.price+150};
   assert.equal((await call('/api/orders','POST',input)).status,401);
   assert.equal((await call('/api/orders','POST',{...input,total:1},one.cookie)).status,409);
   assert.equal((await call('/api/orders','POST',{...input,items:[{...input.items[0],price:1}]},one.cookie)).status,409);

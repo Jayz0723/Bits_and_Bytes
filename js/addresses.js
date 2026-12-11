@@ -4,7 +4,8 @@ function setAddressOptions(select, placeholder, values) {
 }
 
 function selectedDeliveryCity() {
-  return philippineAddresses[document.getElementById("provinceSelect").value]?.[document.getElementById("citySelect").value];
+  const province=document.getElementById('provinceSelect'), city=document.getElementById('citySelect');
+  return philippineAddresses[province.value]?.[city.value] || (city.selectedOptions[0]?.dataset.external==='true' ? {barangays:[],postalAreas:{},postalCode:''} : undefined);
 }
 
 function wirePhilippineAddress() {
@@ -51,8 +52,8 @@ function wirePhilippineAddress() {
       suggestions("internationalRegions", Object.keys(setting?.regions || {}));
       suggestions("internationalCities", []);
       const phone = document.getElementById("checkoutPhone");
-      phone.pattern = "\\+?[0-9][0-9 ]{6,28}";
-      phone.maxLength = 30;
+      phone.pattern = domestic ? "09[0-9]{9}" : "[+0-9 ]{7,30}";
+      phone.maxLength = domestic ? 11 : 30;
       if (typeof updateCheckoutTotals === "function") updateCheckoutTotals();
       window.dispatchEvent(new Event("store-destination-change"));
     });

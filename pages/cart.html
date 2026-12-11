@@ -14,6 +14,8 @@
   <link rel="stylesheet" href="css/checkout-flow.css?v=20261027-clear-checkout-v9">
   <link rel="stylesheet" href="css/receipts.css?v=20261017-receipts-v1">
   <link rel="stylesheet" href="css/site-experience.css?v=20261026-cutouts-v6">
+  <link rel="stylesheet" href="css/checkout-fixes.css?v=20261211">
+  <link rel="stylesheet" href="js/vendor/leaflet/leaflet.css">
 </head>
 <body class="utility-page checkout-page">
   <header class="site-header" id="top">
@@ -102,7 +104,7 @@
             </div>
             <div>
               <label for="checkoutPhone">Mobile number</label>
-              <input id="checkoutPhone" type="tel" autocomplete="tel" inputmode="tel" pattern="[+0-9 ]{7,30}" placeholder="Include country code for overseas" required>
+              <input id="checkoutPhone" type="tel" autocomplete="tel" inputmode="tel" maxlength="11" pattern="09[0-9]{9}" placeholder="Include country code for overseas" required>
             </div>
           </div>
         </fieldset>
@@ -218,13 +220,13 @@
     </div>
   </footer>
 
-  <script src="js/international.js?v=20261017-receipts-v5"></script>
+  <script src="js/international.js?v=20261211-validation"></script>
   <script src="js/database.js?v=20261201-records"></script>
   <script src="js/store-selects.js?v=20261030-filters-v2"></script>
   <script src="js/data.js?v=20261103-color-stock"></script>
   <script src="js/address-data.js?v=20261016-addresses-v1"></script>
-  <script src="js/addresses.js?v=20261017-overseas-v4"></script>
-  <script src="js/address-book.js?v=20261017-overseas-v4"></script>
+  <script src="js/addresses.js?v=20261211-validation"></script>
+  <script src="js/address-book.js?v=20261211-validation"></script>
   <script src="js/vendor/qrcode.js"></script>
   <script src="js/vouchers.js?v=20261023-vouchers-v1"></script>
   <script src="js/orders.js?v=20261130-server-records"></script>
@@ -234,7 +236,10 @@
   <script src="js/product-descriptions.js?v=20261031-colors-v4"></script>
   <script src="js/catalog-updates.js?v=20261103-color-stock"></script>
   <script src="js/site-experience.js?v=20261102-python-search"></script>
-  <script src="js/app.js?v=20261201-records"></script>
+  <script src="js/app.js?v=20261211-validation"></script>
   <script src="js/location-picker.js?v=20261017-google-preview-v4"></script>
+  <script src="js/form-validation.js?v=20261211"></script>
+  <script src="js/vendor/leaflet/leaflet.js"></script>
+  <script src="js/map-autofill.js?v=20261211"></script>
 </body>
 </html>

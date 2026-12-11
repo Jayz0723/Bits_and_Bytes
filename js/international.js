@@ -24,11 +24,19 @@ function deliveryCountry(address) {
   return address?.country || "Philippines";
 }
 
+function validContactPhone(phone, country = 'Philippines') {
+  return typeof phone === 'string' && (country === 'Philippines'
+    ? /^09[0-9]{9}$/.test(phone)
+    : /^\+?[0-9][0-9 () .-]{5,28}$/.test(phone) && phone.replace(/\D/g,'').length >= 7 && phone.replace(/\D/g,'').length <= 15);
+}
+function validPersonName(value) {
+  return typeof value === 'string' && value.trim().length <= 100 && /\p{L}/u.test(value) && /^[\p{L}\p{M} .’'-]+$/u.test(value);
+}
 function validInternationalAddress(address) {
   const country = deliveryCountry(address);
   const setting = shippingDestinations[country];
-  return Boolean(setting && [address?.street, address?.province, address?.city].every(value => typeof value === "string" && value.trim() && value.length <= 200)
+  return Boolean(setting && (country !== "Philippines" || (typeof address?.barangay === "string" && address.barangay.trim() && address.barangay !== "__other__")) && [address?.street, address?.province, address?.city].every(value => typeof value === "string" && value.trim() && value.length <= 200)
     && new RegExp("^(?:" + setting.postal + ")$").test(address.postalCode || ""));
 }
 
-if (typeof module !== "undefined") module.exports = { shippingDestinations, deliveryCountry, validInternationalAddress };
+if (typeof module !== "undefined") module.exports = { shippingDestinations, deliveryCountry, validInternationalAddress, validContactPhone, validPersonName };

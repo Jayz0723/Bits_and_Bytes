@@ -2367,7 +2367,7 @@ function wireDeliveryCheckout() {
     if (method === "Card Payment") {
       paymentDetail.innerHTML = `
         <div class="payment-detail-heading">
-          <div><strong>Card information</strong><small>Enter the details shown on your card.</small></div>
+          <div><strong>Card information</strong><small>Test form only — do not enter a real card.</small></div>
           <div class="card-network-logos" aria-label="Accepted card networks">
             <span class="card-logo mastercard" data-card-brand="mastercard" title="Mastercard"><i></i><i></i><b>Mastercard</b></span>
             <span class="card-logo visa" data-card-brand="visa" title="Visa">VISA</span>
@@ -2379,7 +2379,7 @@ function wireDeliveryCheckout() {
         <input id="cardholderName" type="text" autocomplete="cc-name" placeholder="Full name as shown on card" required>
         <label for="cardNumber">Card number</label>
         <div class="card-number-field">
-          <input id="cardNumber" type="text" autocomplete="cc-number" inputmode="numeric" maxlength="19" pattern="[0-9 ]{15,19}" placeholder="1234 5678 9012 3456" required>
+          <input id="cardNumber" type="text" autocomplete="cc-number" inputmode="numeric" maxlength="19" pattern="[0-9 ]{15,19}" placeholder="4242 4242 4242 4242" required>
           <span id="detectedCardBrand">Card</span>
         </div>
         <div class="payment-field-grid">
@@ -2389,7 +2389,7 @@ function wireDeliveryCheckout() {
           </div>
           <div>
             <label for="cardSecurityCode">Security code</label>
-            <input id="cardSecurityCode" type="password" autocomplete="cc-csc" inputmode="numeric" maxlength="4" pattern="[0-9]{3,4}" placeholder="CVC" required>
+            <input id="cardSecurityCode" type="password" autocomplete="cc-csc" inputmode="numeric" maxlength="4" pattern="[0-9]{3,4}" placeholder="123" required>
           </div>
         </div>
         <div class="supported-bank-row" aria-label="Examples of supported Philippine card issuers">
@@ -2407,7 +2407,7 @@ function wireDeliveryCheckout() {
           <label for="billingAddress">Billing address</label>
           <input id="billingAddress" type="text" autocomplete="billing address-line1" placeholder="House number, street, city, and postal code">
         </div>
-        <p class="payment-security-note">Card details are checked on this device only. No payment is processed, stored, or transmitted.</p>
+        <p class="payment-security-note">Use test number 4242 4242 4242 4242, a future expiry, and code 123. These fields stay on this device. No payment is processed, and your order remains awaiting payment confirmation.</p>
       `;
     } else if (method === "E-wallet") {
       paymentDetail.innerHTML = `
@@ -2450,10 +2450,8 @@ function wireDeliveryCheckout() {
       }
     }
 
-    if (typeof storeDatabase !== 'undefined' && storeDatabase.enabled && method === 'Card Payment') {
-      paymentDetail.innerHTML = '<div class="cod-payment-message"><div><strong>Card payment — awaiting store confirmation</strong><p>You can save your order now. The store must arrange payment through a secure payment provider. Do not enter card details here; no card charge is processed by this website.</p></div></div>';
-    }
     wirePaymentDetailFields();
+    paymentDetail.querySelectorAll("input[id^=card]").forEach(input=>input.autocomplete="off");
   }
 
   function wirePaymentDetailFields() {

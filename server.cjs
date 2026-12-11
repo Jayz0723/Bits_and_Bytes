@@ -9,7 +9,7 @@ const path = require('node:path');
 const crypto = require('node:crypto');
 const { promisify } = require('node:util');
 const { DatabaseSync } = require('node:sqlite');
-const { validInternationalAddress } = require('./js/international.js');
+const { validInternationalAddress, validContactPhone, validPersonName } = require('./js/international.js');
 const { createMapService } = require('./map-service.cjs');
 const { createStoreAssistant } = require('./store-assistant.cjs');
 const { createSupportRecords } = require('./support-service.cjs');
@@ -70,7 +70,7 @@ function createStoreServer(databaseFile = path.join(root, 'data/store.sqlite'), 
       ids.add(entry.id);
       const required = [entry.label, entry.recipient?.firstName, entry.recipient?.surname, entry.phone];
       if (required.some(value => typeof value !== 'string' || !value.trim() || value.length > 200) || !validInternationalAddress(entry.address)) throw fail('Complete the recipient and delivery address.');
-      if (!/^[+0-9() .-]{7,30}$/.test(entry.phone) || entry.phone.replace(/\D/g, '').length < 7 || entry.phone.replace(/\D/g, '').length > 15) throw fail('Enter a valid phone number.');
+      if (!validContactPhone(entry.phone,entry.address.country||'Philippines') || !validPersonName(entry.recipient.firstName) || !validPersonName(entry.recipient.surname)) throw fail('Use a valid recipient name and phone number. Philippine mobiles must have 11 digits starting with 09.');
       if (JSON.stringify(entry).length > 5000) throw fail('Address is too long.');
     }
     if (book.defaultId && !ids.has(book.defaultId)) throw fail('Default address is missing.');

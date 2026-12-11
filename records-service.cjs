@@ -3,7 +3,7 @@ const fs = require('node:fs');
 const path = require('node:path');
 const vm = require('node:vm');
 const crypto = require('node:crypto');
-const { shippingDestinations, validInternationalAddress } = require('./js/international.js');
+const { shippingDestinations, validInternationalAddress, validContactPhone, validPersonName } = require('./js/international.js');
 const fail = (message, status = 400) => Object.assign(new Error(message), { status });
 function loadShopRules() {
   const app = fs.readFileSync(path.join(__dirname, 'js/app.js'), 'utf8');
@@ -92,7 +92,8 @@ function createRecords(db) {
     if (!recipient.firstName || !recipient.surname || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(contact.email) || !/^[+0-9() .-]{7,30}$/.test(contact.phone) || contact.phone.replace(/\D/g,'').length < 7 || contact.phone.replace(/\D/g,'').length > 15) throw fail('Complete your recipient and contact information.');
     const pickup = input.delivery?.method === 'pickup';
     const address = pickup ? {country:'Philippines',province:'Laguna',city:'Calamba City',street:'Sample collection point, Calamba City, Laguna, Philippines',fictional:true} : Object.fromEntries(['street','lineTwo','barangay','city','province','postalCode','country'].map(k=>[k,text(input.address?.[k])]));
-    if (!pickup && !validInternationalAddress(address)) throw fail('Complete a supported shipping address.');
+    if (!validContactPhone(contact.phone,address.country) || !validPersonName(recipient.firstName) || !validPersonName(recipient.surname)) throw fail('Use a valid recipient name and phone number. Philippine mobiles require 11 digits starting with 09.');
+    if (!pickup && (!shippingDestinations[address.country] || !validInternationalAddress(address))) throw fail('Complete a supported shipping address.');
     const service = pickup ? 'pickup' : input.delivery?.service;
     if (!['pickup','standard','express'].includes(service) || (!pickup && service === 'pickup')) throw fail('Choose a delivery service.');
     const baseFee = pickup ? 0 : service === 'express' ? 300 : 150;
