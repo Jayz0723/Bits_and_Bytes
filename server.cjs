@@ -216,13 +216,29 @@ if (require.main === module) {
   const server = createStoreServer(process.env.DATABASE_FILE || path.join(root,'data/store.sqlite'));
   server.on('error', error => { console.error(error.code === 'EADDRINUSE' ? `Port ${port} is already in use. Stop the other server or set PORT to another number.` : error.message); process.exitCode = 1; });
   server.listen(port, host, () => {
-    console.log(`Bits & Bytes on this computer: http://localhost:${port}`);
-    if (host === '0.0.0.0') {
-      for (const adapter of Object.values(os.networkInterfaces())) for (const info of adapter || []) {
-        if (info.family === 'IPv4' && !info.internal) console.log(`Same-network address: http://${info.address}:${port}`);
+    console.log('\n========================================');
+    console.log('  BITS & BYTES - WEBSITE IS RUNNING');
+    console.log('========================================');
+    const localHost = host.includes(':') ? `[${host}]` : host;
+    console.log(`On this computer: http://${host === '0.0.0.0' || host === '::' ? 'localhost' : localHost}:${port}`);
+    let foundNetwork = false;
+    if (host === '0.0.0.0' || host === '::') {
+      const seen = new Set();
+      for (const [name, adapter] of Object.entries(os.networkInterfaces())) for (const info of adapter || []) {
+        if ((info.family === 'IPv4' || info.family === 4) && !info.internal && !seen.has(info.address)) {
+          seen.add(info.address);
+          console.log(`Phone / same network (${name}): http://${info.address}:${port}`);
+          foundNetwork = true;
+        }
       }
+    } else if (!['localhost','127.0.0.1','::1'].includes(host)) {
+      console.log(`Phone / same network: http://${localHost}:${port}`);
+      foundNetwork = true;
     }
-    console.log('Keep this server running. Connect devices to the same private Wi-Fi. Database: ' + (process.env.DATABASE_FILE || path.join(root,'data/store.sqlite')));
+    if (!foundNetwork) console.log('No LAN address available. Connect to Wi-Fi and use HOST=0.0.0.0 for phone access.');
+    console.log('Owner records: /admin (owner sign-in required)');
+    console.log('Use your Wi-Fi/Ethernet address on a phone connected to the same network.');
+    console.log('Keep this terminal running. Press Ctrl+C to stop the website.\n');
   });
 }
 module.exports = { createStoreServer };

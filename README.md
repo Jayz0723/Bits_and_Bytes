@@ -126,3 +126,9 @@ Run `npm start` with Node.js 24+, then open `http://localhost:4173` for SQLite-b
 Contact and homepage support messages now save to the database, with a reference number and optional photo. Owners can review them at `/messages`. For no-credit chat, set `CHAT_MODE=local` in the private `.env` and restart the server; this uses a limited store guide rather than AI. See [LAN records and chat setup](docs/LOCAL-NETWORK-BACKEND.md).
 
 See [record coverage](docs/RECORD-COVERAGE.md) for every owner list and which browser-only features do not create central records.
+
+## Start with the Run button
+
+Open `run.py` and choose **Run Python File in Terminal**. Python starts the existing Node.js server; Node.js 24+ must be installed. The terminal prints the local URL and current network URLs after the server is listening. Use the Wi-Fi/Ethernet URL on a phone connected to the same network. Keep the terminal open; Ctrl+C stops the website.
+
+Alternatively, open the **Bits-and-Bytes folder** in VS Code, choose **Run and Debug → Run Bits & Bytes website**, then press F5. This configuration also uses the integrated terminal. `npm start` and `start-store.cmd` print the same addresses. Running an HTML file or Live Server alone does not start this database backend. If port 4173 is already in use, stop the existing store instance before starting another.
