@@ -1,59 +1,145 @@
 /* Homepage-only carousel controls; the slide artwork and timing are unchanged. */
 .home-page .promo-carousel-button {
-  width: 52px; height: 52px; border-radius: 50%;
-  color: #e8fbff; background: #14282bdb; border: 1px solid #b9e6e640;
-  box-shadow: 0 6px 22px #0004, inset 0 1px 0 #ffffff12;
-  backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px);
-  transition: background .2s ease, border-color .2s ease, box-shadow .2s ease;
+    width: 52px;
+    height: 52px;
+    border-radius: 50%;
+    color: #e8fbff;
+    background: #14282bdb;
+    border: 1px solid #b9e6e640;
+    box-shadow:
+        0 6px 22px #0004,
+        inset 0 1px 0 #ffffff12;
+    backdrop-filter: blur(14px);
+    -webkit-backdrop-filter: blur(14px);
+    transition:
+        background 0.2s ease,
+        border-color 0.2s ease,
+        box-shadow 0.2s ease;
 }
-.home-page .promo-carousel-button.previous { left: clamp(16px, 2vw, 36px); }
-.home-page .promo-carousel-button.next { right: clamp(16px, 2vw, 36px); }
-.promo-carousel-button svg { width: 24px; height: 24px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; transition: transform .2s ease; }
+.home-page .promo-carousel-button.previous {
+    left: clamp(16px, 2vw, 36px);
+}
+.home-page .promo-carousel-button.next {
+    right: clamp(16px, 2vw, 36px);
+}
+.promo-carousel-button svg {
+    width: 24px;
+    height: 24px;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 1.8;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+    transition: transform 0.2s ease;
+}
 .home-page .promo-control-dock {
-  position: absolute; z-index: 4; bottom: 20px; left: 50%; transform: translateX(-50%);
-  display: flex; align-items: center; gap: 12px; padding: 5px 7px 5px 14px;
-  border: 1px solid #b9e6e62e; border-radius: 999px; background: #14282be8;
-  box-shadow: 0 8px 26px #0003; backdrop-filter: blur(14px);
+    position: absolute;
+    z-index: 4;
+    bottom: 20px;
+    left: 50%;
+    transform: translateX(-50%);
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 5px 7px 5px 14px;
+    border: 1px solid #b9e6e62e;
+    border-radius: 999px;
+    background: #14282be8;
+    box-shadow: 0 8px 26px #0003;
+    backdrop-filter: blur(14px);
 }
 .home-page .promo-control-dock .promo-carousel-dots {
-  position: static; transform: none; display: flex; gap: 6px;
+    position: static;
+    transform: none;
+    display: flex;
+    gap: 6px;
 }
 .home-page .promo-control-dock .promo-carousel-dots button,
 .home-page .promo-control-dock .promo-carousel-dots button.active {
-  width: 42px; height: 44px; border-radius: 8px; background: transparent;
+    width: 42px;
+    height: 44px;
+    border-radius: 8px;
+    background: transparent;
 }
 .home-page .promo-control-dock .promo-carousel-dots button::before,
 .home-page .promo-control-dock .promo-carousel-dots button > span {
-  top: 20px; height: 4px; border-radius: 999px;
+    top: 20px;
+    height: 4px;
+    border-radius: 999px;
 }
-.home-page .promo-control-dock .promo-carousel-dots button > span { background: #6de6d2; }
+.home-page .promo-control-dock .promo-carousel-dots button > span {
+    background: #6de6d2;
+}
 .home-page .promo-control-dock .promo-pause {
-  position: static; flex-shrink: 0; width: 44px; height: 44px; padding: 12px;
-  border-radius: 50%; border: 1px solid #a7e5df40; background: #284347;
-  transition: background .2s ease, border-color .2s ease;
+    position: static;
+    flex-shrink: 0;
+    width: 44px;
+    height: 44px;
+    padding: 12px;
+    border-radius: 50%;
+    border: 1px solid #a7e5df40;
+    background: #284347;
+    transition:
+        background 0.2s ease,
+        border-color 0.2s ease;
 }
-.home-page .promo-control-dock .promo-pause img { display: block; width: 18px; height: 18px; }
+.home-page .promo-control-dock .promo-pause img {
+    display: block;
+    width: 18px;
+    height: 18px;
+}
 .home-page .promo-carousel-button:focus-visible,
 .home-page .promo-control-dock button:focus-visible {
-  outline: 2px solid #8df5e3; outline-offset: 4px;
+    outline: 2px solid #8df5e3;
+    outline-offset: 4px;
 }
 @media (hover: hover) {
-  .home-page .promo-carousel-button:hover,
-  .home-page .promo-control-dock .promo-pause:hover { background: #28514f; color: #a9fff0; border-color: #6de6d2; box-shadow: 0 6px 22px #0004; }
-  .promo-carousel-button.previous:hover svg { transform: translateX(-2px); }
-  .promo-carousel-button.next:hover svg { transform: translateX(2px); }
-  .home-page .promo-control-dock .promo-carousel-dots button:hover::before { background: #d0fff1a8; }
+    .home-page .promo-carousel-button:hover,
+    .home-page .promo-control-dock .promo-pause:hover {
+        background: #28514f;
+        color: #a9fff0;
+        border-color: #6de6d2;
+        box-shadow: 0 6px 22px #0004;
+    }
+    .promo-carousel-button.previous:hover svg {
+        transform: translateX(-2px);
+    }
+    .promo-carousel-button.next:hover svg {
+        transform: translateX(2px);
+    }
+    .home-page .promo-control-dock .promo-carousel-dots button:hover::before {
+        background: #d0fff1a8;
+    }
 }
-.home-page .promo-carousel-button:active { background: #39645e; }
+.home-page .promo-carousel-button:active {
+    background: #39645e;
+}
 @media (max-width: 760px) {
-  .home-page .promo-carousel-button { top: 100px; width: 44px; height: 44px; }
-  .home-page .promo-carousel-button.previous { left: 10px; }
-  .home-page .promo-carousel-button.next { right: 10px; }
-  .home-page .promo-control-dock { bottom: 14px; gap: 10px; padding-left: 12px; }
-  .home-page .promo-control-dock .promo-carousel-dots button,
-  .home-page .promo-control-dock .promo-carousel-dots button.active { width: 24px; }
+    .home-page .promo-carousel-button {
+        top: 100px;
+        width: 44px;
+        height: 44px;
+    }
+    .home-page .promo-carousel-button.previous {
+        left: 10px;
+    }
+    .home-page .promo-carousel-button.next {
+        right: 10px;
+    }
+    .home-page .promo-control-dock {
+        bottom: 14px;
+        gap: 10px;
+        padding-left: 12px;
+    }
+    .home-page .promo-control-dock .promo-carousel-dots button,
+    .home-page .promo-control-dock .promo-carousel-dots button.active {
+        width: 24px;
+    }
 }
 @media (prefers-reduced-motion: reduce) {
-  .home-page .promo-carousel-button, .promo-carousel-button svg,
-  .home-page .promo-control-dock .promo-pause { transition: none; }
+    .home-page .promo-carousel-button,
+    .promo-carousel-button svg,
+    .home-page .promo-control-dock .promo-pause {
+        transition: none;
+    }
 }

@@ -1,26 +1,49 @@
 // Login uses the existing server session; no customer data is embedded in this script.
 const form = document.getElementById('ownerLogin');
-form?.addEventListener('submit', async event => {
-  event.preventDefault();
-  const button = form.querySelector('button');
-  const status = document.getElementById('ownerLoginStatus');
-  button.disabled = true; status.textContent = 'Signing in…';
-  try {
-    const response = await fetch('/api/login', {method:'POST',credentials:'same-origin',headers:{'Content-Type':'application/json'},body:JSON.stringify({email:form.elements.email.value,password:form.elements.password.value})});
-    const body = await response.json();
-    if (!response.ok) throw new Error(body.error || 'Sign-in failed.');
-    location.reload();
-  } catch(error) { status.textContent = error.message || 'Cannot connect to the store.'; button.disabled=false; }
+form?.addEventListener('submit', async (event) => {
+    event.preventDefault();
+    const button = form.querySelector('button');
+    const status = document.getElementById('ownerLoginStatus');
+    button.disabled = true;
+    status.textContent = 'Signing in…';
+    try {
+        const response = await fetch('/api/login', {
+            method: 'POST',
+            credentials: 'same-origin',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+                email: form.elements.email.value,
+                password: form.elements.password.value,
+            }),
+        });
+        const body = await response.json();
+        if (!response.ok) throw new Error(body.error || 'Sign-in failed.');
+        location.reload();
+    } catch (error) {
+        status.textContent = error.message || 'Cannot connect to the store.';
+        button.disabled = false;
+    }
 });
-document.getElementById('ownerSignOut')?.addEventListener('click',async event=>{
-  const button=event.currentTarget;button.disabled=true;
-  try {
-    const response=await fetch('/api/logout',{method:'POST',credentials:'same-origin',headers:{'Content-Type':'application/json'},body:'{}'});
-    if(!response.ok)throw new Error('Sign-out failed');
-    location.reload();
-  } catch {button.disabled=false;button.textContent='Retry sign out';}
+document.getElementById('ownerSignOut')?.addEventListener('click', async (event) => {
+    const button = event.currentTarget;
+    button.disabled = true;
+    try {
+        const response = await fetch('/api/logout', {
+            method: 'POST',
+            credentials: 'same-origin',
+            headers: { 'Content-Type': 'application/json' },
+            body: '{}',
+        });
+        if (!response.ok) throw new Error('Sign-out failed');
+        location.reload();
+    } catch {
+        button.disabled = false;
+        button.textContent = 'Retry sign out';
+    }
 });
 
 // Navigation and refresh preserve the server-side authorization checks.
-document.getElementById('recordPage')?.addEventListener('change',event=>{location.assign(event.target.value);});
-document.getElementById('refreshRecords')?.addEventListener('click',()=>location.reload());
+document.getElementById('recordPage')?.addEventListener('change', (event) => {
+    location.assign(event.target.value);
+});
+document.getElementById('refreshRecords')?.addEventListener('click', () => location.reload());

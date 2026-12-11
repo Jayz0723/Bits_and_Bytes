@@ -1,104 +1,197 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="en">
-<head>
-  <!-- Resolve shared files from the project root, including on local file URLs. -->
-  <base href="../">
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Login | Bits and Bytes</title>
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="css/styles.css">
-  <link rel="stylesheet" href="css/storefront.css?v=20261031-catalog-v23">
-  <link rel="stylesheet" href="css/login.css?v=20261016-signin-v1">
-  <link rel="stylesheet" href="css/site-experience.css?v=20261026-cutouts-v6">
-</head>
-<body class="utility-page">
-  <header class="site-header" id="top">
-    <img src="images/showcase/home-banner.jpg" width="900" height="260" alt="Bits and Bytes Banner">
-    <hgroup>
-      <h1><a class="logo" href="index.html">Bits and <span>Bytes</span></a></h1>
-      <h2>Account Access</h2>
-      <nav class="main-nav" id="horizontal" aria-label="Main navigation">
-        <a href="index.html">Home</a> |
-        <a href="pages/products.html">Products</a> |
-        <a href="pages/build.html">Build Your Own PC</a> |
-        <a href="pages/components.html">Interactive Guide</a> |
-        <a href="pages/about.html">About</a> |
-        <a href="pages/contact.html">Contact</a> |
-        <a class="active" href="pages/login.html">Login</a> |
-        <a class="cart-pill" href="pages/cart.html">Cart <span id="cartCount">0</span></a>
-      </nav>
-    </hgroup>
-  </header>
+    <head>
+        <!-- Resolve shared files from the project root, including on local file URLs. -->
+        <base href="../" />
+        <meta charset="UTF-8" />
+        <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+        <title>Login | Bits and Bytes</title>
+        <link rel="preconnect" href="https://fonts.googleapis.com" />
+        <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+        <link
+            href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap"
+            rel="stylesheet"
+        />
+        <link rel="stylesheet" href="css/styles.css" />
+        <link rel="stylesheet" href="css/storefront.css?v=20261031-catalog-v23" />
+        <link rel="stylesheet" href="css/login.css?v=20261016-signin-v1" />
+        <link rel="stylesheet" href="css/site-experience.css?v=20261026-cutouts-v6" />
+    </head>
+    <body class="utility-page">
+        <header class="site-header" id="top">
+            <img
+                src="images/showcase/home-banner.jpg"
+                width="900"
+                height="260"
+                alt="Bits and Bytes Banner"
+            />
+            <hgroup>
+                <h1>
+                    <a class="logo" href="index.html">Bits and <span>Bytes</span></a>
+                </h1>
+                <h2>Account Access</h2>
+                <nav class="main-nav" id="horizontal" aria-label="Main navigation">
+                    <a href="index.html">Home</a> | <a href="pages/products.html">Products</a> |
+                    <a href="pages/build.html">Build Your Own PC</a> |
+                    <a href="pages/components.html">Interactive Guide</a> |
+                    <a href="pages/about.html">About</a> |
+                    <a href="pages/contact.html">Contact</a> |
+                    <a class="active" href="pages/login.html">Login</a> |
+                    <a class="cart-pill" href="pages/cart.html"
+                        >Cart <span id="cartCount">0</span></a
+                    >
+                </nav>
+            </hgroup>
+        </header>
 
-  <main class="login-page">
-    <section class="login-intro">
-      <p class="eyebrow">Bits and Bytes account</p>
-      <h1>Keep your PC picks in one place.</h1>
-      <p>Sign in to continue your shopping journey, review saved selections, and return to your cart whenever you need.</p>
-      <div class="login-benefits">
-        <span>Saved cart</span>
-        <span>Build ideas</span>
-        <span>Order support</span>
-      </div>
-      <img class="login-workspace" src="images/showcase/editorial-performance-workspace.png" alt="Desktop PC and monitor in a carefully arranged workspace" width="640" height="420">
-    </section>
+        <main class="login-page">
+            <section class="login-intro">
+                <p class="eyebrow">Bits and Bytes account</p>
+                <h1>Keep your PC picks in one place.</h1>
+                <p>
+                    Sign in to continue your shopping journey, review saved selections, and return
+                    to your cart whenever you need.
+                </p>
+                <div class="login-benefits">
+                    <span>Saved cart</span>
+                    <span>Build ideas</span>
+                    <span>Order support</span>
+                </div>
+                <img
+                    class="login-workspace"
+                    src="images/showcase/editorial-performance-workspace.png"
+                    alt="Desktop PC and monitor in a carefully arranged workspace"
+                    width="640"
+                    height="420"
+                />
+            </section>
 
-    <form class="login-card" id="loginForm">
-      <div class="login-card-brand"><img src="images/branding/bitsandbyteslogo.png" width="42" height="42" alt=""><span>Bits &amp; Bytes <small>Your account</small></span></div>
-      <h2>Sign in</h2>
-      <p class="login-subtitle">Welcome back. Your next setup is waiting.</p>
-      <label for="loginEmail">Email address</label>
-      <input id="loginEmail" type="email" autocomplete="email" placeholder="you@email.com" required>
-      <label for="loginPassword">Password</label>
-      <div class="password-field">
-        <input id="loginPassword" type="password" autocomplete="current-password" placeholder="Enter your password" required>
-        <button id="togglePassword" type="button" aria-label="Show password" title="Show password" aria-pressed="false"><img src="images/icons/eye.svg" width="20" height="20" alt=""></button>
-      </div>
-      <label class="remember-me" for="rememberMe"><input id="rememberMe" type="checkbox"> Remember my email</label>
-      <button class="button primary full-width" type="submit">Sign in <img src="images/icons/chevron-right.svg" width="18" height="18" alt=""></button>
-      <p class="login-message" id="loginMessage" role="status"></p>
-      <div class="login-divider"><span>New to Bits &amp; Bytes?</span></div>
-      <button class="button secondary full-width" id="openRegistration" type="button">Create an account</button>
-      <p class="form-note login-device-note">Accounts are saved on this device. Sign in where you registered, and use a password unique to this store.</p>
-      <p class="login-help">Need a hand? <a href="pages/contact.html">Contact support &rarr;</a></p>
-    </form>
-    <section class="login-card" id="signedInAccount" hidden aria-labelledby="signedInTitle">
-      <p class="eyebrow">Your account</p>
-      <h2 id="signedInTitle">You are signed in</h2>
-      <p id="signedInEmail"></p>
-      <a class="button primary full-width" href="pages/profile.html">Open my account</a>
-      <a class="text-link" href="pages/cart.html">Return to cart</a>
-      <button class="button secondary full-width" id="signOutAccount" type="button">Sign out</button>
-      <p class="form-note">Your cart stays on this device when you sign out.</p>
-    </section>
-  </main>
+            <form class="login-card" id="loginForm">
+                <div class="login-card-brand">
+                    <img
+                        src="images/branding/bitsandbyteslogo.png"
+                        width="42"
+                        height="42"
+                        alt=""
+                    /><span>Bits &amp; Bytes <small>Your account</small></span>
+                </div>
+                <h2>Sign in</h2>
+                <p class="login-subtitle">Welcome back. Your next setup is waiting.</p>
+                <label for="loginEmail">Email address</label>
+                <input
+                    id="loginEmail"
+                    type="email"
+                    autocomplete="email"
+                    placeholder="you@email.com"
+                    required
+                />
+                <label for="loginPassword">Password</label>
+                <div class="password-field">
+                    <input
+                        id="loginPassword"
+                        type="password"
+                        autocomplete="current-password"
+                        placeholder="Enter your password"
+                        required
+                    />
+                    <button
+                        id="togglePassword"
+                        type="button"
+                        aria-label="Show password"
+                        title="Show password"
+                        aria-pressed="false"
+                    >
+                        <img src="images/icons/eye.svg" width="20" height="20" alt="" />
+                    </button>
+                </div>
+                <label class="remember-me" for="rememberMe"
+                    ><input id="rememberMe" type="checkbox" /> Remember my email</label
+                >
+                <button class="button primary full-width" type="submit">
+                    Sign in
+                    <img src="images/icons/chevron-right.svg" width="18" height="18" alt="" />
+                </button>
+                <p class="login-message" id="loginMessage" role="status"></p>
+                <div class="login-divider"><span>New to Bits &amp; Bytes?</span></div>
+                <button class="button secondary full-width" id="openRegistration" type="button">
+                    Create an account
+                </button>
+                <p class="form-note login-device-note">
+                    Accounts are saved on this device. Sign in where you registered, and use a
+                    password unique to this store.
+                </p>
+                <p class="login-help">
+                    Need a hand? <a href="pages/contact.html">Contact support &rarr;</a>
+                </p>
+            </form>
+            <section class="login-card" id="signedInAccount" hidden aria-labelledby="signedInTitle">
+                <p class="eyebrow">Your account</p>
+                <h2 id="signedInTitle">You are signed in</h2>
+                <p id="signedInEmail"></p>
+                <a class="button primary full-width" href="pages/profile.html">Open my account</a>
+                <a class="text-link" href="pages/cart.html">Return to cart</a>
+                <button class="button secondary full-width" id="signOutAccount" type="button">
+                    Sign out
+                </button>
+                <p class="form-note">Your cart stays on this device when you sign out.</p>
+            </section>
+        </main>
 
-  <footer class="site-footer">
-    <p>&copy; 2026 Herrera Corporation. All rights reserved.</p>
-    <div>
-      <a href="pages/about.html">About</a>
-      <a href="pages/contact.html">Contact</a>
-      <a href="pages/cart.html">Cart</a>
-    </div>
-    <div class="social-links" aria-label="Social media profiles">
-      <a class="social-icon facebook" href="https://www.facebook.com/johncarlo.herrera.58" target="_blank" rel="noopener noreferrer" aria-label="Facebook: John Carlo Herrera" title="Facebook"><img src="images/social/facebook.svg" alt="" width="24" height="24"></a>
-      <a class="social-icon instagram" href="https://www.instagram.com/jayzzzz0723/" target="_blank" rel="noopener noreferrer" aria-label="Instagram: jayzzzz0723" title="Instagram"><img src="images/social/instagram.svg" alt="" width="24" height="24"></a>
-      <a class="social-icon x-twitter" href="https://x.com/Jayzee20202" target="_blank" rel="noopener noreferrer" aria-label="X: Jayzee20202" title="X"><img src="images/social/x.svg" alt="" width="24" height="24"></a>
-      <a class="social-icon youtube" href="https://www.youtube.com/@johncarloherrera8540" target="_blank" rel="noopener noreferrer" aria-label="YouTube: johncarloherrera8540" title="YouTube"><img src="images/social/youtube.svg" alt="" width="24" height="24"></a>
-    </div>
-  </footer>
+        <footer class="site-footer">
+            <p>&copy; 2026 Herrera Corporation. All rights reserved.</p>
+            <div>
+                <a href="pages/about.html">About</a>
+                <a href="pages/contact.html">Contact</a>
+                <a href="pages/cart.html">Cart</a>
+            </div>
+            <div class="social-links" aria-label="Social media profiles">
+                <a
+                    class="social-icon facebook"
+                    href="https://www.facebook.com/johncarlo.herrera.58"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    aria-label="Facebook: John Carlo Herrera"
+                    title="Facebook"
+                    ><img src="images/social/facebook.svg" alt="" width="24" height="24"
+                /></a>
+                <a
+                    class="social-icon instagram"
+                    href="https://www.instagram.com/jayzzzz0723/"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    aria-label="Instagram: jayzzzz0723"
+                    title="Instagram"
+                    ><img src="images/social/instagram.svg" alt="" width="24" height="24"
+                /></a>
+                <a
+                    class="social-icon x-twitter"
+                    href="https://x.com/Jayzee20202"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    aria-label="X: Jayzee20202"
+                    title="X"
+                    ><img src="images/social/x.svg" alt="" width="24" height="24"
+                /></a>
+                <a
+                    class="social-icon youtube"
+                    href="https://www.youtube.com/@johncarloherrera8540"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    aria-label="YouTube: johncarloherrera8540"
+                    title="YouTube"
+                    ><img src="images/social/youtube.svg" alt="" width="24" height="24"
+                /></a>
+            </div>
+        </footer>
 
-  <script src="js/international.js?v=20261211-validation"></script>
-  <script src="js/database.js?v=20261201-records"></script>
-  <script src="js/store-selects.js?v=20261030-filters-v2"></script>
-  <script src="js/data.js?v=20261103-color-stock"></script>
-  <script src="js/localization.js?v=20261017-feedback-v2"></script>
-  <script src="js/product-descriptions.js?v=20261031-colors-v4"></script>
-  <script src="js/catalog-updates.js?v=20261103-color-stock"></script>
-  <script src="js/site-experience.js?v=20261102-python-search"></script>
-  <script src="js/app.js?v=20261211-validation"></script>
-</body>
+        <script src="js/international.js?v=20261211-validation"></script>
+        <script src="js/database.js?v=20261201-records"></script>
+        <script src="js/store-selects.js?v=20261030-filters-v2"></script>
+        <script src="js/data.js?v=20261103-color-stock"></script>
+        <script src="js/localization.js?v=20261017-feedback-v2"></script>
+        <script src="js/product-descriptions.js?v=20261031-colors-v4"></script>
+        <script src="js/catalog-updates.js?v=20261103-color-stock"></script>
+        <script src="js/site-experience.js?v=20261102-python-search"></script>
+        <script src="js/app.js?v=20261211-validation"></script>
+    </body>
 </html>

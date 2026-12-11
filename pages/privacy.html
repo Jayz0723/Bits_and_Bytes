@@ -1,80 +1,189 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="en">
-<head>
-  <!-- Inner pages share assets from the project root. -->
-  <base href="../">
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Privacy | Bits and Bytes</title>
-  <link rel="stylesheet" href="css/styles.css">
-  <link rel="stylesheet" href="css/storefront.css?v=20261031-catalog-v23">
-  <link rel="stylesheet" href="css/site-experience.css?v=20261026-cutouts-v6">
-</head>
-<body class="utility-page">
-  <header class="site-header" id="top">
-    <hgroup>
-      <h1><a class="logo" href="index.html">Bits and <span>Bytes</span></a></h1>
-      <h2>Privacy</h2>
-      <nav class="main-nav" aria-label="Main navigation">
-        <a href="index.html">Home</a>
-        <a href="pages/products.html">Products</a>
-        <a href="pages/build.html">Build Your Own PC</a>
-        <a href="pages/contact.html">Contact</a>
-        <a class="cart-pill" href="pages/cart.html">Cart <span id="cartCount">0</span></a>
-      </nav>
-    </hgroup>
-  </header>
+    <head>
+        <!-- Inner pages share assets from the project root. -->
+        <base href="../" />
+        <meta charset="UTF-8" />
+        <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+        <title>Privacy | Bits and Bytes</title>
+        <link rel="stylesheet" href="css/styles.css" />
+        <link rel="stylesheet" href="css/storefront.css?v=20261031-catalog-v23" />
+        <link rel="stylesheet" href="css/site-experience.css?v=20261026-cutouts-v6" />
+    </head>
+    <body class="utility-page">
+        <header class="site-header" id="top">
+            <hgroup>
+                <h1>
+                    <a class="logo" href="index.html">Bits and <span>Bytes</span></a>
+                </h1>
+                <h2>Privacy</h2>
+                <nav class="main-nav" aria-label="Main navigation">
+                    <a href="index.html">Home</a>
+                    <a href="pages/products.html">Products</a>
+                    <a href="pages/build.html">Build Your Own PC</a>
+                    <a href="pages/contact.html">Contact</a>
+                    <a class="cart-pill" href="pages/cart.html"
+                        >Cart <span id="cartCount">0</span></a
+                    >
+                </nav>
+            </hgroup>
+        </header>
 
-  <main class="policy-page">
-    <div class="policy-intro">
-      <p class="eyebrow">Your information</p>
-      <h1>Privacy</h1>
-      <p>How the Bits and Bytes website handles your information and shopping preferences.</p>
-      <p><small>Last updated: November 30, 2026</small></p>
-    </div>
-    <div class="policy-sections">
-      <section>
-        <h2>Shopping information on your device</h2>
-        <p>Your cart, wishlist, language, currency, music preference, and optionally remembered email are saved in your browser's local storage. They remain there until you change them or clear this website's stored data.</p>
-      </section>
-      <section>
-        <h2>Account information</h2>
-        <p>The store also keeps readable JSON copies of account names and emails, saved addresses, orders, returns, support messages, chats, shopping selections and account activity on the server computer. People with access to those files can read them. The website blocks public downloads. These copies exclude account passwords, password hashes, session tokens and uploaded photos.</p>
-        <p>When the store runs through its local database server, registration stores your name, email, randomly generated salt, and password hash in SQLite on the server computer. Your password is not stored as plain text. An HttpOnly session cookie keeps you signed in for up to seven days. Addresses are associated with your account and can be accessed from other browsers connected to the same server after signing in. Use a password unique to this store and sign out on shared devices. Opening the HTML files directly uses the older browser-only account storage instead; those accounts are not automatically imported into the database.</p>
-      </section>
-      <section>
-        <h2>Support messages and photos</h2>
-        <p>Submitting the contact form saves your name, email, topic, message, optional resized JPEG photo and timestamp to the store database. Only approved owner accounts can view these messages and attachments. No email notification is automatically sent. The store assistant can use a local rule-based guide or OpenAI. Local-guide replies do not send your conversation to OpenAI. When AI mode is enabled, your message and limited recent conversation history are sent to OpenAI to generate a reply. The store saves chat questions, generated replies, timestamps and service status in its SQLite database. Signed-in chats are associated with your account so you can restore them on another device. Guest chats are saved without an account association and are not shown to other visitors. When signed in, changes to carts, wishlists and comparison shortlists also save a latest-selection snapshot for owner review. These are not orders and do not reserve stock. Guest selections and recently viewed history remain on the device. The host computer owner can access stored records. There is currently no automatic deletion schedule. Requests use OpenAI's store:false option, but OpenAI's applicable service retention and privacy terms still apply. Map address selection sends only the selected coordinates through the store server to Photon and loads OpenStreetMap tiles; names and contact details are not sent with map lookups. The store does not automatically include account details, addresses, passwords or orders in AI requests. Do not type sensitive information into chat. Information you choose to send through an external social platform is handled by that platform.</p>
-      </section>
-      <section>
-        <h2>Checkout details</h2>
-        <p>Checkout through the store server saves order references, items and prices, recipient and contact details, shipping addresses, payment status, and fulfillment events in the central SQLite database. Records belong to the signed-in account and survive browser clearing and server restarts. The optional test-card form accepts only the displayed test card and security code. Those fields stay on your device and are not included in saved orders or sent to the server. It does not process a payment. Wallet PINs and OTPs are never requested or saved.</p>
-        <p>My account displays your server-saved orders and addresses, plus browser-local favorites. Return requests save an order reference, reason, description, amount, status and timestamp on the server. Submitting a request does not approve a refund or transfer money. Account, profile, address, order, return and owner update actions are logged with an account identifier and timestamp. Activity logs do not contain passwords, session tokens or payment credentials.</p>
-        <p>Your address book stores recipient names, phone numbers, delivery addresses, optional instructions, and a default-address choice. With the local server, these are stored in SQLite under your account, not only in browser storage. You can edit or remove saved addresses in My account. Signing out or clearing browser data does not erase database addresses. In direct-file mode they remain browser-only. Past orders retain their original delivery details. Server orders and their tracking events are shared across your signed-in devices. Favorites remain browser-local. Direct-file preview orders remain demonstration records on that browser.</p>
-        <p>Sample verification does not contact GCash, a bank, or a courier. The owner-provided GCash QR is a public image on this website and is separate from the non-payable sample QR. Do not send money to test the site.</p>
-      </section>
-      <section>
-        <h2>External services</h2>
-        <p>Some pages request fonts from Google Fonts. Social links and manufacturer links open third-party websites with their own privacy practices. When the store is accessed through a hosting service, that service may receive request information such as your IP address and browser details. The website's own code does not include advertising or analytics scripts.</p>
-        <p>The delivery form includes a Google Maps preview. Loading or interacting with it connects your browser to Google, which may receive your IP address, browser details, website origin, selected general delivery area and map interactions. The store sends only your selected city, province or region and country to the map, not your name, phone number or typed street address. Store pickup shows the fictional collection-point coordinates. The embedded map does not fill your shipping address automatically; your delivery details are taken from the form. Google's privacy policy applies to its map service.</p>
-      </section>
-      <section>
-        <h2>Managing your information</h2>
-        <p>Sign out from the account page to end the current sign-in. To remove the local account, saved orders, delivery details, cart, wishlist, and preferences, clear this website's site data in your browser settings. Clearing browser data removes only browser-local information; it does not delete server accounts, addresses, orders, return requests or chat records. Server records and backups remain on the host computer until removed by the store owner. Contact the store owner for questions about access or removal. Signing out ends your session without deleting records. Other people with access to your browser profile may be able to inspect its stored data. For questions about information you have shared through customer support, contact us using the contact page.</p>
-        <a class="policy-contact" href="pages/contact.html">Contact Bits and Bytes</a>
-      </section>
-    </div>
-  </main>
+        <main class="policy-page">
+            <div class="policy-intro">
+                <p class="eyebrow">Your information</p>
+                <h1>Privacy</h1>
+                <p>
+                    How the Bits and Bytes website handles your information and shopping
+                    preferences.
+                </p>
+                <p><small>Last updated: November 30, 2026</small></p>
+            </div>
+            <div class="policy-sections">
+                <section>
+                    <h2>Shopping information on your device</h2>
+                    <p>
+                        Your cart, wishlist, language, currency, music preference, and optionally
+                        remembered email are saved in your browser's local storage. They remain
+                        there until you change them or clear this website's stored data.
+                    </p>
+                </section>
+                <section>
+                    <h2>Account information</h2>
+                    <p>
+                        The store also keeps readable JSON copies of account names and emails, saved
+                        addresses, orders, returns, support messages, chats, shopping selections and
+                        account activity on the server computer. People with access to those files
+                        can read them. The website blocks public downloads. These copies exclude
+                        account passwords, password hashes, session tokens and uploaded photos.
+                    </p>
+                    <p>
+                        When the store runs through its local database server, registration stores
+                        your name, email, randomly generated salt, and password hash in SQLite on
+                        the server computer. Your password is not stored as plain text. An HttpOnly
+                        session cookie keeps you signed in for up to seven days. Addresses are
+                        associated with your account and can be accessed from other browsers
+                        connected to the same server after signing in. Use a password unique to this
+                        store and sign out on shared devices. Opening the HTML files directly uses
+                        the older browser-only account storage instead; those accounts are not
+                        automatically imported into the database.
+                    </p>
+                </section>
+                <section>
+                    <h2>Support messages and photos</h2>
+                    <p>
+                        Submitting the contact form saves your name, email, topic, message, optional
+                        resized JPEG photo and timestamp to the store database. Only approved owner
+                        accounts can view these messages and attachments. No email notification is
+                        automatically sent. The store assistant can use a local rule-based guide or
+                        OpenAI. Local-guide replies do not send your conversation to OpenAI. When AI
+                        mode is enabled, your message and limited recent conversation history are
+                        sent to OpenAI to generate a reply. The store saves chat questions,
+                        generated replies, timestamps and service status in its SQLite database.
+                        Signed-in chats are associated with your account so you can restore them on
+                        another device. Guest chats are saved without an account association and are
+                        not shown to other visitors. When signed in, changes to carts, wishlists and
+                        comparison shortlists also save a latest-selection snapshot for owner
+                        review. These are not orders and do not reserve stock. Guest selections and
+                        recently viewed history remain on the device. The host computer owner can
+                        access stored records. There is currently no automatic deletion schedule.
+                        Requests use OpenAI's store:false option, but OpenAI's applicable service
+                        retention and privacy terms still apply. Map address selection sends only
+                        the selected coordinates through the store server to Photon and loads
+                        OpenStreetMap tiles; names and contact details are not sent with map
+                        lookups. The store does not automatically include account details,
+                        addresses, passwords or orders in AI requests. Do not type sensitive
+                        information into chat. Information you choose to send through an external
+                        social platform is handled by that platform.
+                    </p>
+                </section>
+                <section>
+                    <h2>Checkout details</h2>
+                    <p>
+                        Checkout through the store server saves order references, items and prices,
+                        recipient and contact details, shipping addresses, payment status, and
+                        fulfillment events in the central SQLite database. Records belong to the
+                        signed-in account and survive browser clearing and server restarts. The
+                        optional test-card form accepts only the displayed test card and security
+                        code. Those fields stay on your device and are not included in saved orders
+                        or sent to the server. It does not process a payment. Wallet PINs and OTPs
+                        are never requested or saved.
+                    </p>
+                    <p>
+                        My account displays your server-saved orders and addresses, plus
+                        browser-local favorites. Return requests save an order reference, reason,
+                        description, amount, status and timestamp on the server. Submitting a
+                        request does not approve a refund or transfer money. Account, profile,
+                        address, order, return and owner update actions are logged with an account
+                        identifier and timestamp. Activity logs do not contain passwords, session
+                        tokens or payment credentials.
+                    </p>
+                    <p>
+                        Your address book stores recipient names, phone numbers, delivery addresses,
+                        optional instructions, and a default-address choice. With the local server,
+                        these are stored in SQLite under your account, not only in browser storage.
+                        You can edit or remove saved addresses in My account. Signing out or
+                        clearing browser data does not erase database addresses. In direct-file mode
+                        they remain browser-only. Past orders retain their original delivery
+                        details. Server orders and their tracking events are shared across your
+                        signed-in devices. Favorites remain browser-local. Direct-file preview
+                        orders remain demonstration records on that browser.
+                    </p>
+                    <p>
+                        Sample verification does not contact GCash, a bank, or a courier. The
+                        owner-provided GCash QR is a public image on this website and is separate
+                        from the non-payable sample QR. Do not send money to test the site.
+                    </p>
+                </section>
+                <section>
+                    <h2>External services</h2>
+                    <p>
+                        Some pages request fonts from Google Fonts. Social links and manufacturer
+                        links open third-party websites with their own privacy practices. When the
+                        store is accessed through a hosting service, that service may receive
+                        request information such as your IP address and browser details. The
+                        website's own code does not include advertising or analytics scripts.
+                    </p>
+                    <p>
+                        The delivery form includes a Google Maps preview. Loading or interacting
+                        with it connects your browser to Google, which may receive your IP address,
+                        browser details, website origin, selected general delivery area and map
+                        interactions. The store sends only your selected city, province or region
+                        and country to the map, not your name, phone number or typed street address.
+                        Store pickup shows the fictional collection-point coordinates. The embedded
+                        map does not fill your shipping address automatically; your delivery details
+                        are taken from the form. Google's privacy policy applies to its map service.
+                    </p>
+                </section>
+                <section>
+                    <h2>Managing your information</h2>
+                    <p>
+                        Sign out from the account page to end the current sign-in. To remove the
+                        local account, saved orders, delivery details, cart, wishlist, and
+                        preferences, clear this website's site data in your browser settings.
+                        Clearing browser data removes only browser-local information; it does not
+                        delete server accounts, addresses, orders, return requests or chat records.
+                        Server records and backups remain on the host computer until removed by the
+                        store owner. Contact the store owner for questions about access or removal.
+                        Signing out ends your session without deleting records. Other people with
+                        access to your browser profile may be able to inspect its stored data. For
+                        questions about information you have shared through customer support,
+                        contact us using the contact page.
+                    </p>
+                    <a class="policy-contact" href="pages/contact.html">Contact Bits and Bytes</a>
+                </section>
+            </div>
+        </main>
 
-  <footer class="site-footer"><a href="pages/privacy.html">Privacy</a></footer>
-  <script src="js/international.js?v=20261211-validation"></script>
-  <script src="js/database.js?v=20261201-records"></script>
-  <script src="js/store-selects.js?v=20261030-filters-v2"></script>
-  <script src="js/data.js?v=20261103-color-stock"></script>
-  <script src="js/localization.js?v=20261017-feedback-v2"></script>
-  <script src="js/product-descriptions.js?v=20261031-colors-v4"></script>
-  <script src="js/catalog-updates.js?v=20261103-color-stock"></script>
-  <script src="js/site-experience.js?v=20261102-python-search"></script>
-  <script src="js/app.js?v=20261211-validation"></script>
-</body>
+        <footer class="site-footer"><a href="pages/privacy.html">Privacy</a></footer>
+        <script src="js/international.js?v=20261211-validation"></script>
+        <script src="js/database.js?v=20261201-records"></script>
+        <script src="js/store-selects.js?v=20261030-filters-v2"></script>
+        <script src="js/data.js?v=20261103-color-stock"></script>
+        <script src="js/localization.js?v=20261017-feedback-v2"></script>
+        <script src="js/product-descriptions.js?v=20261031-colors-v4"></script>
+        <script src="js/catalog-updates.js?v=20261103-color-stock"></script>
+        <script src="js/site-experience.js?v=20261102-python-search"></script>
+        <script src="js/app.js?v=20261211-validation"></script>
+    </body>
 </html>

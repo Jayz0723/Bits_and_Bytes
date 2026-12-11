@@ -1,245 +1,588 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="en">
-<head>
-  <!-- Resolve shared files from the project root, including on local file URLs. -->
-  <base href="../">
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Cart | Bits and Bytes</title>
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="css/styles.css">
-  <link rel="stylesheet" href="css/storefront.css?v=20261031-catalog-v23">
-  <link rel="stylesheet" href="css/checkout-flow.css?v=20261027-clear-checkout-v9">
-  <link rel="stylesheet" href="css/receipts.css?v=20261017-receipts-v1">
-  <link rel="stylesheet" href="css/site-experience.css?v=20261026-cutouts-v6">
-  <link rel="stylesheet" href="css/checkout-fixes.css?v=20261211">
-  <link rel="stylesheet" href="js/vendor/leaflet/leaflet.css">
-</head>
-<body class="utility-page checkout-page">
-  <header class="site-header" id="top">
-    <img src="images/showcase/home-banner.jpg" width="900" height="260" alt="Bits and Bytes Banner">
-    <hgroup>
-      <h1><a class="logo" href="index.html">Bits and <span>Bytes</span></a></h1>
-      <h2>Shopping Cart</h2>
-      <nav class="main-nav" id="horizontal" aria-label="Main navigation">
-        <a href="index.html">Home</a> |
-        <a href="pages/products.html">Products</a> |
-        <a href="pages/build.html">Build Your Own PC</a> |
-        <a href="pages/components.html">Interactive Guide</a> |
-        <a href="pages/about.html">About</a> |
-        <a href="pages/contact.html">Contact</a> |
-        <a href="pages/login.html">Login</a> |
-        <a class="cart-pill active" href="pages/cart.html">Cart <span id="cartCount">0</span></a>
-      </nav>
-    </hgroup>
-  </header>
+    <head>
+        <!-- Resolve shared files from the project root, including on local file URLs. -->
+        <base href="../" />
+        <meta charset="UTF-8" />
+        <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+        <title>Cart | Bits and Bytes</title>
+        <link rel="preconnect" href="https://fonts.googleapis.com" />
+        <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+        <link
+            href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap"
+            rel="stylesheet"
+        />
+        <link rel="stylesheet" href="css/styles.css" />
+        <link rel="stylesheet" href="css/storefront.css?v=20261031-catalog-v23" />
+        <link rel="stylesheet" href="css/checkout-flow.css?v=20261027-clear-checkout-v9" />
+        <link rel="stylesheet" href="css/receipts.css?v=20261017-receipts-v1" />
+        <link rel="stylesheet" href="css/site-experience.css?v=20261026-cutouts-v6" />
+        <link rel="stylesheet" href="css/checkout-fixes.css?v=20261211" />
+        <link rel="stylesheet" href="js/vendor/leaflet/leaflet.css" />
+    </head>
+    <body class="utility-page checkout-page">
+        <header class="site-header" id="top">
+            <img
+                src="images/showcase/home-banner.jpg"
+                width="900"
+                height="260"
+                alt="Bits and Bytes Banner"
+            />
+            <hgroup>
+                <h1>
+                    <a class="logo" href="index.html">Bits and <span>Bytes</span></a>
+                </h1>
+                <h2>Shopping Cart</h2>
+                <nav class="main-nav" id="horizontal" aria-label="Main navigation">
+                    <a href="index.html">Home</a> | <a href="pages/products.html">Products</a> |
+                    <a href="pages/build.html">Build Your Own PC</a> |
+                    <a href="pages/components.html">Interactive Guide</a> |
+                    <a href="pages/about.html">About</a> |
+                    <a href="pages/contact.html">Contact</a> |
+                    <a href="pages/login.html">Login</a> |
+                    <a class="cart-pill active" href="pages/cart.html"
+                        >Cart <span id="cartCount">0</span></a
+                    >
+                </nav>
+            </hgroup>
+        </header>
 
-  <main>
-    <section class="page-hero compact">
-      <p class="eyebrow">Shopping cart</p>
-      <h1>Your selected items</h1>
-      <p>Review your exact models, adjust quantities, and make room for your next upgrade. Your cart stays saved on this device.</p>
-    </section>
+        <main>
+            <section class="page-hero compact">
+                <p class="eyebrow">Shopping cart</p>
+                <h1>Your selected items</h1>
+                <p>
+                    Review your exact models, adjust quantities, and make room for your next
+                    upgrade. Your cart stays saved on this device.
+                </p>
+            </section>
 
-    <section class="cart-layout">
-      <div id="cartItems" class="cart-items"></div>
-      <aside class="cart-summary">
-        <h2>Order Summary</h2>
-        <p class="form-note" id="cartUpdateStatus" role="status"></p>
-        <div class="total-row">
-          <span>Items subtotal</span>
-          <strong id="cartTotal">PHP 0</strong>
-        </div>
-        <form id="voucherForm" class="voucher-form" novalidate>
-          <label for="voucherCode">Promo code or voucher</label>
-          <div class="voucher-entry"><input id="voucherCode" name="voucher" type="text" maxlength="24" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="Enter code" aria-describedby="voucherStatus"><button class="button secondary" type="submit">Apply</button></div>
-          <p id="voucherStatus" class="voucher-status" role="status"></p>
-          <div id="activeVoucher" class="active-voucher" hidden><strong id="activeVoucherCode"></strong><button id="removeVoucher" type="button" aria-label="Remove voucher" title="Remove voucher"><img src="images/icons/x.svg" alt="" width="16" height="16"></button></div>
-          <details class="voucher-offers"><summary>Available offers</summary><p><strong>WELCOME10</strong>: 10% off items from PHP 5,000, up to PHP 1,500.</p><p><strong>SAVE500</strong>: PHP 500 off items from PHP 10,000.</p><p>One voucher per order. Delivery fees are excluded.</p></details>
-        </form>
-        <div class="total-row voucher-discount" id="cartDiscountRow" hidden><span>Voucher discount</span><strong id="cartDiscount"></strong></div>
-        <div class="total-row"><span>Items total</span><strong id="cartDiscountedTotal">PHP 0</strong></div>
-        <p class="form-note">Delivery fees are shown at checkout before you confirm.</p>
-        <button class="button primary full-width" id="checkoutButton" type="button">Continue to Delivery</button>
-        <button class="button secondary full-width" id="clearCart" type="button">Clear Cart</button>
-      </aside>
-    </section>
+            <section class="cart-layout">
+                <div id="cartItems" class="cart-items"></div>
+                <aside class="cart-summary">
+                    <h2>Order Summary</h2>
+                    <p class="form-note" id="cartUpdateStatus" role="status"></p>
+                    <div class="total-row">
+                        <span>Items subtotal</span>
+                        <strong id="cartTotal">PHP 0</strong>
+                    </div>
+                    <form id="voucherForm" class="voucher-form" novalidate>
+                        <label for="voucherCode">Promo code or voucher</label>
+                        <div class="voucher-entry">
+                            <input
+                                id="voucherCode"
+                                name="voucher"
+                                type="text"
+                                maxlength="24"
+                                autocomplete="off"
+                                autocapitalize="characters"
+                                spellcheck="false"
+                                placeholder="Enter code"
+                                aria-describedby="voucherStatus"
+                            /><button class="button secondary" type="submit">Apply</button>
+                        </div>
+                        <p id="voucherStatus" class="voucher-status" role="status"></p>
+                        <div id="activeVoucher" class="active-voucher" hidden>
+                            <strong id="activeVoucherCode"></strong
+                            ><button
+                                id="removeVoucher"
+                                type="button"
+                                aria-label="Remove voucher"
+                                title="Remove voucher"
+                            >
+                                <img src="images/icons/x.svg" alt="" width="16" height="16" />
+                            </button>
+                        </div>
+                        <details class="voucher-offers">
+                            <summary>Available offers</summary>
+                            <p>
+                                <strong>WELCOME10</strong>: 10% off items from PHP 5,000, up to PHP
+                                1,500.
+                            </p>
+                            <p><strong>SAVE500</strong>: PHP 500 off items from PHP 10,000.</p>
+                            <p>One voucher per order. Delivery fees are excluded.</p>
+                        </details>
+                    </form>
+                    <div class="total-row voucher-discount" id="cartDiscountRow" hidden>
+                        <span>Voucher discount</span><strong id="cartDiscount"></strong>
+                    </div>
+                    <div class="total-row">
+                        <span>Items total</span><strong id="cartDiscountedTotal">PHP 0</strong>
+                    </div>
+                    <p class="form-note">Delivery fees are shown at checkout before you confirm.</p>
+                    <button class="button primary full-width" id="checkoutButton" type="button">
+                        Continue to Delivery
+                    </button>
+                    <button class="button secondary full-width" id="clearCart" type="button">
+                        Clear Cart
+                    </button>
+                </aside>
+            </section>
 
-    <section class="checkout-panel" id="checkoutPanel" hidden aria-labelledby="deliveryTitle">
-      <div class="delivery-map-card">
-        <p class="eyebrow">Nationwide delivery</p>
-        <h2>Delivered across the Philippines</h2>
-        <p>Choose your delivery location, then add the street address for your PC, laptop, or accessories.</p>
-        <nav class="checkout-guide" aria-label="Checkout shortcuts"><a href="pages/cart.html#checkoutContact"><span>01</span> Contact &amp; address</a><a href="pages/cart.html#checkoutPayment"><span>02</span> Choose payment</a><a href="pages/cart.html#checkoutReview"><span>03</span> Review your total</a></nav>
-        <div class="delivery-location-map">
-          <iframe id="deliveryGoogleMap" title="Google Maps delivery area" src="https://www.google.com/maps?q=Philippines&amp;output=embed" loading="lazy" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe>
-        </div>
-        <p id="deliveryMapCaption" class="map-address-status" aria-live="polite" translate="no">Philippines</p>
-        <a id="deliveryGoogleMapLink" class="text-link delivery-map-link" href="https://www.google.com/maps/search/?api=1&amp;query=Philippines" target="_blank" rel="noopener noreferrer">Open in Google Maps <span aria-hidden="true">&rarr;</span></a>
-        <div class="island-legend" aria-label="Delivery coverage">
-          <span>Luzon</span><span>Visayas</span><span>Mindanao</span>
-        </div>
-        <p class="international-delivery-note">Overseas delivery is also available to Japan, China, Spain, France, and the United States.</p>
-      </div>
+            <section
+                class="checkout-panel"
+                id="checkoutPanel"
+                hidden
+                aria-labelledby="deliveryTitle"
+            >
+                <div class="delivery-map-card">
+                    <p class="eyebrow">Nationwide delivery</p>
+                    <h2>Delivered across the Philippines</h2>
+                    <p>
+                        Choose your delivery location, then add the street address for your PC,
+                        laptop, or accessories.
+                    </p>
+                    <nav class="checkout-guide" aria-label="Checkout shortcuts">
+                        <a href="pages/cart.html#checkoutContact"
+                            ><span>01</span> Contact &amp; address</a
+                        ><a href="pages/cart.html#checkoutPayment"><span>02</span> Choose payment</a
+                        ><a href="pages/cart.html#checkoutReview"
+                            ><span>03</span> Review your total</a
+                        >
+                    </nav>
+                    <div class="delivery-location-map">
+                        <iframe
+                            id="deliveryGoogleMap"
+                            title="Google Maps delivery area"
+                            src="https://www.google.com/maps?q=Philippines&amp;output=embed"
+                            loading="lazy"
+                            referrerpolicy="strict-origin-when-cross-origin"
+                            allowfullscreen
+                        ></iframe>
+                    </div>
+                    <p
+                        id="deliveryMapCaption"
+                        class="map-address-status"
+                        aria-live="polite"
+                        translate="no"
+                    >
+                        Philippines
+                    </p>
+                    <a
+                        id="deliveryGoogleMapLink"
+                        class="text-link delivery-map-link"
+                        href="https://www.google.com/maps/search/?api=1&amp;query=Philippines"
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        >Open in Google Maps <span aria-hidden="true">&rarr;</span></a
+                    >
+                    <div class="island-legend" aria-label="Delivery coverage">
+                        <span>Luzon</span><span>Visayas</span><span>Mindanao</span>
+                    </div>
+                    <p class="international-delivery-note">
+                        Overseas delivery is also available to Japan, China, Spain, France, and the
+                        United States.
+                    </p>
+                </div>
 
-      <form class="delivery-checkout-form" id="deliveryCheckoutForm">
-        <ol class="checkout-steps" aria-label="Checkout steps"><li class="is-current"><span>1</span> Delivery</li><li><span>2</span> Payment</li><li><span>3</span> Tracking</li></ol>
-        <p class="eyebrow">Checkout</p>
-        <h2 id="deliveryTitle">Delivery and payment</h2>
-        <p class="form-note">Review your order and save it to your account. Payment and shipping require separate store confirmation.</p>
-        <fieldset class="fulfillment-methods"><legend>Receive your order</legend>
-          <label><input type="radio" name="fulfillmentMethod" value="delivery" checked><span><strong>Delivery</strong><small>Ship to your address</small></span></label>
-          <label><input type="radio" name="fulfillmentMethod" value="pickup"><span><strong>Store pickup</strong><small>No shipping fee</small></span></label>
-        </fieldset>
-        <section id="storePickupDetails" class="store-pickup-details" hidden><h3>Bits &amp; Bytes collection point</h3><p>Sample collection point, Calamba City, Laguna, Philippines</p><p class="pickup-disclaimer">Fictional location for sample pickup orders. This is not an operating store; no pickup reservation is created. Wait for confirmation before travelling.</p></section>
+                <form class="delivery-checkout-form" id="deliveryCheckoutForm">
+                    <ol class="checkout-steps" aria-label="Checkout steps">
+                        <li class="is-current"><span>1</span> Delivery</li>
+                        <li><span>2</span> Payment</li>
+                        <li><span>3</span> Tracking</li>
+                    </ol>
+                    <p class="eyebrow">Checkout</p>
+                    <h2 id="deliveryTitle">Delivery and payment</h2>
+                    <p class="form-note">
+                        Review your order and save it to your account. Payment and shipping require
+                        separate store confirmation.
+                    </p>
+                    <fieldset class="fulfillment-methods">
+                        <legend>Receive your order</legend>
+                        <label
+                            ><input
+                                type="radio"
+                                name="fulfillmentMethod"
+                                value="delivery"
+                                checked
+                            /><span
+                                ><strong>Delivery</strong><small>Ship to your address</small></span
+                            ></label
+                        >
+                        <label
+                            ><input type="radio" name="fulfillmentMethod" value="pickup" /><span
+                                ><strong>Store pickup</strong><small>No shipping fee</small></span
+                            ></label
+                        >
+                    </fieldset>
+                    <section id="storePickupDetails" class="store-pickup-details" hidden>
+                        <h3>Bits &amp; Bytes collection point</h3>
+                        <p>Sample collection point, Calamba City, Laguna, Philippines</p>
+                        <p class="pickup-disclaimer">
+                            Fictional location for sample pickup orders. This is not an operating
+                            store; no pickup reservation is created. Wait for confirmation before
+                            travelling.
+                        </p>
+                    </section>
 
-        <fieldset class="checkout-form-section" id="checkoutContact">
-          <legend>Contact information</legend>
-          <div class="address-grid">
-            <div>
-              <label for="checkoutEmail">Email address</label>
-              <input id="checkoutEmail" type="email" autocomplete="email" placeholder="you@example.com" required>
-            </div>
-            <div>
-              <label for="checkoutPhone">Mobile number</label>
-              <input id="checkoutPhone" type="tel" autocomplete="tel" inputmode="tel" maxlength="11" pattern="09[0-9]{9}" placeholder="Include country code for overseas" required>
-            </div>
-          </div>
-        </fieldset>
+                    <fieldset class="checkout-form-section" id="checkoutContact">
+                        <legend>Contact information</legend>
+                        <div class="address-grid">
+                            <div>
+                                <label for="checkoutEmail">Email address</label>
+                                <input
+                                    id="checkoutEmail"
+                                    type="email"
+                                    autocomplete="email"
+                                    placeholder="you@example.com"
+                                    required
+                                />
+                            </div>
+                            <div>
+                                <label for="checkoutPhone">Mobile number</label>
+                                <input
+                                    id="checkoutPhone"
+                                    type="tel"
+                                    autocomplete="tel"
+                                    inputmode="tel"
+                                    maxlength="11"
+                                    pattern="09[0-9]{9}"
+                                    placeholder="Include country code for overseas"
+                                    required
+                                />
+                            </div>
+                        </div>
+                    </fieldset>
 
-        <fieldset class="checkout-form-section">
-          <legend>Delivery address</legend>
-          <div class="saved-address-choice"><label for="checkoutSavedAddress">Use a saved address</label><select id="checkoutSavedAddress"><option value="">Enter a new address</option></select><a class="text-link" href="pages/profile.html#addresses">Manage address book &rarr;</a></div>
-          <div class="address-grid">
-            <div>
-              <label for="checkoutFirstName">First name</label>
-              <input id="checkoutFirstName" type="text" autocomplete="given-name" maxlength="80" required>
-            </div>
-            <div>
-              <label for="checkoutMiddleName">Middle name <span class="optional-label">Optional</span></label>
-              <input id="checkoutMiddleName" type="text" autocomplete="additional-name" maxlength="80">
-            </div>
-            <div>
-              <label for="checkoutSurname">Surname</label>
-              <input id="checkoutSurname" type="text" autocomplete="family-name" maxlength="80" required>
-            </div>
-            <div>
-              <label for="checkoutSuffix">Suffix <span class="optional-label">Optional</span></label>
-              <select id="checkoutSuffix" autocomplete="honorific-suffix">
-                <option value="">None</option><option>Jr.</option><option>Sr.</option><option>II</option><option>III</option><option>IV</option><option>V</option>
-              </select>
-            </div>
-            <div>
-              <label for="countryRegion">Country or region</label>
-              <select id="countryRegion" autocomplete="country-name" required>
-                <option value="Philippines">Philippines</option>
-              </select>
-            </div>
-          </div>
-          <label for="streetAddress">House number, street name, and subdivision</label>
-          <input id="streetAddress" type="text" autocomplete="address-line1" placeholder="House number, street, and subdivision" required>
-          <label for="addressLineTwo">Apartment, suite, building, or floor <span class="optional-label">Optional</span></label>
-          <input id="addressLineTwo" type="text" autocomplete="address-line2" placeholder="Unit 4B, Byte Tower">
-          <div class="address-grid">
-            <div>
-              <label for="provinceSelect">Province / Region</label>
-              <select id="provinceSelect" autocomplete="address-level1" required>
-                <option value="">Select province or region</option>
-              </select>
-            </div>
-            <div>
-              <label for="citySelect">City / Municipality</label>
-              <select id="citySelect" autocomplete="address-level2" required disabled>
-                <option value="">Select province first</option>
-              </select>
-            </div>
-            <div>
-              <label for="barangaySelect">Barangay</label>
-              <select id="barangaySelect" autocomplete="address-level3" required disabled>
-                <option value="">Select city first</option>
-              </select>
-            </div>
-            <div>
-              <label for="postalCode">Postal code</label>
-              <input id="postalCode" type="text" autocomplete="postal-code" inputmode="numeric" pattern="\d{4}" maxlength="4" placeholder="1100" required>
-              <small id="postalCodeHint" class="address-hint" aria-live="polite">Suggested by city or area, not province. Confirm it for your exact address.</small>
-            </div>
-          </div>
-          <div id="otherBarangayField" hidden><label for="otherBarangay">Barangay name</label><input id="otherBarangay" type="text" maxlength="120" autocomplete="address-level3"></div>
-          <label for="deliveryLandmark">Nearby landmark <span class="optional-label">Optional</span></label>
-          <input id="deliveryLandmark" type="text" placeholder="Near a school, mall, or recognizable building">
-          <label for="deliveryInstructions">Delivery instructions <span class="optional-label">Optional</span></label>
-          <textarea id="deliveryInstructions" rows="2" placeholder="Gate instructions, preferred delivery time, or directions"></textarea>
-        </fieldset>
+                    <fieldset class="checkout-form-section">
+                        <legend>Delivery address</legend>
+                        <div class="saved-address-choice">
+                            <label for="checkoutSavedAddress">Use a saved address</label
+                            ><select id="checkoutSavedAddress">
+                                <option value="">Enter a new address</option></select
+                            ><a class="text-link" href="pages/profile.html#addresses"
+                                >Manage address book &rarr;</a
+                            >
+                        </div>
+                        <div class="address-grid">
+                            <div>
+                                <label for="checkoutFirstName">First name</label>
+                                <input
+                                    id="checkoutFirstName"
+                                    type="text"
+                                    autocomplete="given-name"
+                                    maxlength="80"
+                                    required
+                                />
+                            </div>
+                            <div>
+                                <label for="checkoutMiddleName"
+                                    >Middle name <span class="optional-label">Optional</span></label
+                                >
+                                <input
+                                    id="checkoutMiddleName"
+                                    type="text"
+                                    autocomplete="additional-name"
+                                    maxlength="80"
+                                />
+                            </div>
+                            <div>
+                                <label for="checkoutSurname">Surname</label>
+                                <input
+                                    id="checkoutSurname"
+                                    type="text"
+                                    autocomplete="family-name"
+                                    maxlength="80"
+                                    required
+                                />
+                            </div>
+                            <div>
+                                <label for="checkoutSuffix"
+                                    >Suffix <span class="optional-label">Optional</span></label
+                                >
+                                <select id="checkoutSuffix" autocomplete="honorific-suffix">
+                                    <option value="">None</option>
+                                    <option>Jr.</option>
+                                    <option>Sr.</option>
+                                    <option>II</option>
+                                    <option>III</option>
+                                    <option>IV</option>
+                                    <option>V</option>
+                                </select>
+                            </div>
+                            <div>
+                                <label for="countryRegion">Country or region</label>
+                                <select id="countryRegion" autocomplete="country-name" required>
+                                    <option value="Philippines">Philippines</option>
+                                </select>
+                            </div>
+                        </div>
+                        <label for="streetAddress"
+                            >House number, street name, and subdivision</label
+                        >
+                        <input
+                            id="streetAddress"
+                            type="text"
+                            autocomplete="address-line1"
+                            placeholder="House number, street, and subdivision"
+                            required
+                        />
+                        <label for="addressLineTwo"
+                            >Apartment, suite, building, or floor
+                            <span class="optional-label">Optional</span></label
+                        >
+                        <input
+                            id="addressLineTwo"
+                            type="text"
+                            autocomplete="address-line2"
+                            placeholder="Unit 4B, Byte Tower"
+                        />
+                        <div class="address-grid">
+                            <div>
+                                <label for="provinceSelect">Province / Region</label>
+                                <select id="provinceSelect" autocomplete="address-level1" required>
+                                    <option value="">Select province or region</option>
+                                </select>
+                            </div>
+                            <div>
+                                <label for="citySelect">City / Municipality</label>
+                                <select
+                                    id="citySelect"
+                                    autocomplete="address-level2"
+                                    required
+                                    disabled
+                                >
+                                    <option value="">Select province first</option>
+                                </select>
+                            </div>
+                            <div>
+                                <label for="barangaySelect">Barangay</label>
+                                <select
+                                    id="barangaySelect"
+                                    autocomplete="address-level3"
+                                    required
+                                    disabled
+                                >
+                                    <option value="">Select city first</option>
+                                </select>
+                            </div>
+                            <div>
+                                <label for="postalCode">Postal code</label>
+                                <input
+                                    id="postalCode"
+                                    type="text"
+                                    autocomplete="postal-code"
+                                    inputmode="numeric"
+                                    pattern="\d{4}"
+                                    maxlength="4"
+                                    placeholder="1100"
+                                    required
+                                />
+                                <small id="postalCodeHint" class="address-hint" aria-live="polite"
+                                    >Suggested by city or area, not province. Confirm it for your
+                                    exact address.</small
+                                >
+                            </div>
+                        </div>
+                        <div id="otherBarangayField" hidden>
+                            <label for="otherBarangay">Barangay name</label
+                            ><input
+                                id="otherBarangay"
+                                type="text"
+                                maxlength="120"
+                                autocomplete="address-level3"
+                            />
+                        </div>
+                        <label for="deliveryLandmark"
+                            >Nearby landmark <span class="optional-label">Optional</span></label
+                        >
+                        <input
+                            id="deliveryLandmark"
+                            type="text"
+                            placeholder="Near a school, mall, or recognizable building"
+                        />
+                        <label for="deliveryInstructions"
+                            >Delivery instructions
+                            <span class="optional-label">Optional</span></label
+                        >
+                        <textarea
+                            id="deliveryInstructions"
+                            rows="2"
+                            placeholder="Gate instructions, preferred delivery time, or directions"
+                        ></textarea>
+                    </fieldset>
 
-        <fieldset class="checkout-form-section delivery-services">
-          <legend>Delivery service</legend>
-          <label class="payment-option"><input type="radio" name="deliveryService" value="standard" checked><span><strong>Standard delivery <b>₱150</b></strong><small>Our regular delivery option.</small></span></label>
-          <label class="payment-option"><input type="radio" name="deliveryService" value="express"><span><strong>Express delivery <b>₱300</b></strong><small>Higher-priced priority service. Availability and timing must be confirmed by the store.</small></span></label>
-          <p class="form-note">Sample delivery fees. No courier is booked and no arrival date is guaranteed.</p>
-        </fieldset>
-        <p id="overseasShippingNote" class="overseas-shipping-note" hidden>Overseas shipping includes an additional destination charge. Import duties and taxes are not included. These are configured estimates; carrier availability and final costs must be confirmed. Cash on delivery is available only within the Philippines.</p>
-        <fieldset class="payment-methods" id="checkoutPayment">
-          <legend>Payment method</legend>
-          <label class="payment-option">
-            <input type="radio" name="paymentMethod" value="Cash on Delivery" checked>
-            <span><strong>Cash on Delivery</strong><small>Pay when the order arrives. Available for eligible locations and order totals.</small></span>
-          </label>
-          <label class="payment-option">
-            <input type="radio" name="paymentMethod" value="Card Payment">
-            <span><strong>Credit or debit card</strong><small>Visa, Mastercard, American Express, JCB, and supported bank-issued cards.</small></span>
-          </label>
-          <label class="payment-option">
-            <input type="radio" name="paymentMethod" value="E-wallet">
-            <span><strong>E-wallet</strong><small>Pay using your registered GCash or Maya mobile account.</small></span>
-          </label>
-        </fieldset>
-        <div class="payment-detail" id="paymentDetail" aria-live="polite">Cash on Delivery selected. Prepare the exact amount when your order arrives.</div>
-        <section class="checkout-review" id="checkoutReview" aria-labelledby="checkoutReviewTitle"><p class="eyebrow">One last look</p><h3 id="checkoutReviewTitle">Your order total</h3><p class="form-note">Review the item total, discount, and delivery charge before continuing.</p>
-        <dl class="checkout-costs" aria-live="polite"><div><dt>Items subtotal</dt><dd id="checkoutSubtotal"></dd></div><div class="voucher-discount" id="checkoutDiscountRow" hidden><dt>Voucher discount</dt><dd id="checkoutDiscount"></dd></div><div><dt id="checkoutDeliveryLabel">Standard delivery</dt><dd id="checkoutDeliveryFee"></dd></div><div hidden><dt>Overseas destination charge</dt><dd id="checkoutOverseasFee"></dd></div><div class="checkout-grand-total"><dt>Total (PHP)</dt><dd id="checkoutGrandTotal"></dd></div></dl></section>
-        <button class="button primary" id="reviewOrderButton" type="submit">Continue to payment</button>
-        <p class="checkout-status" id="checkoutStatus" role="status"></p>
-      </form>
-    </section>
-  </main>
+                    <fieldset class="checkout-form-section delivery-services">
+                        <legend>Delivery service</legend>
+                        <label class="payment-option"
+                            ><input
+                                type="radio"
+                                name="deliveryService"
+                                value="standard"
+                                checked
+                            /><span
+                                ><strong>Standard delivery <b>₱150</b></strong
+                                ><small>Our regular delivery option.</small></span
+                            ></label
+                        >
+                        <label class="payment-option"
+                            ><input type="radio" name="deliveryService" value="express" /><span
+                                ><strong>Express delivery <b>₱300</b></strong
+                                ><small
+                                    >Higher-priced priority service. Availability and timing must be
+                                    confirmed by the store.</small
+                                ></span
+                            ></label
+                        >
+                        <p class="form-note">
+                            Sample delivery fees. No courier is booked and no arrival date is
+                            guaranteed.
+                        </p>
+                    </fieldset>
+                    <p id="overseasShippingNote" class="overseas-shipping-note" hidden>
+                        Overseas shipping includes an additional destination charge. Import duties
+                        and taxes are not included. These are configured estimates; carrier
+                        availability and final costs must be confirmed. Cash on delivery is
+                        available only within the Philippines.
+                    </p>
+                    <fieldset class="payment-methods" id="checkoutPayment">
+                        <legend>Payment method</legend>
+                        <label class="payment-option">
+                            <input
+                                type="radio"
+                                name="paymentMethod"
+                                value="Cash on Delivery"
+                                checked
+                            />
+                            <span
+                                ><strong>Cash on Delivery</strong
+                                ><small
+                                    >Pay when the order arrives. Available for eligible locations
+                                    and order totals.</small
+                                ></span
+                            >
+                        </label>
+                        <label class="payment-option">
+                            <input type="radio" name="paymentMethod" value="Card Payment" />
+                            <span
+                                ><strong>Credit or debit card</strong
+                                ><small
+                                    >Visa, Mastercard, American Express, JCB, and supported
+                                    bank-issued cards.</small
+                                ></span
+                            >
+                        </label>
+                        <label class="payment-option">
+                            <input type="radio" name="paymentMethod" value="E-wallet" />
+                            <span
+                                ><strong>E-wallet</strong
+                                ><small
+                                    >Pay using your registered GCash or Maya mobile account.</small
+                                ></span
+                            >
+                        </label>
+                    </fieldset>
+                    <div class="payment-detail" id="paymentDetail" aria-live="polite">
+                        Cash on Delivery selected. Prepare the exact amount when your order arrives.
+                    </div>
+                    <section
+                        class="checkout-review"
+                        id="checkoutReview"
+                        aria-labelledby="checkoutReviewTitle"
+                    >
+                        <p class="eyebrow">One last look</p>
+                        <h3 id="checkoutReviewTitle">Your order total</h3>
+                        <p class="form-note">
+                            Review the item total, discount, and delivery charge before continuing.
+                        </p>
+                        <dl class="checkout-costs" aria-live="polite">
+                            <div>
+                                <dt>Items subtotal</dt>
+                                <dd id="checkoutSubtotal"></dd>
+                            </div>
+                            <div class="voucher-discount" id="checkoutDiscountRow" hidden>
+                                <dt>Voucher discount</dt>
+                                <dd id="checkoutDiscount"></dd>
+                            </div>
+                            <div>
+                                <dt id="checkoutDeliveryLabel">Standard delivery</dt>
+                                <dd id="checkoutDeliveryFee"></dd>
+                            </div>
+                            <div hidden>
+                                <dt>Overseas destination charge</dt>
+                                <dd id="checkoutOverseasFee"></dd>
+                            </div>
+                            <div class="checkout-grand-total">
+                                <dt>Total (PHP)</dt>
+                                <dd id="checkoutGrandTotal"></dd>
+                            </div>
+                        </dl>
+                    </section>
+                    <button class="button primary" id="reviewOrderButton" type="submit">
+                        Continue to payment
+                    </button>
+                    <p class="checkout-status" id="checkoutStatus" role="status"></p>
+                </form>
+            </section>
+        </main>
 
-  <footer class="site-footer">
-    <p>&copy; 2026 Herrera Corporation. All rights reserved.</p>
-    <div>
-      <a href="pages/products.html">Products</a>
-      <a href="pages/about.html">About</a>
-      <a href="pages/contact.html">Contact</a>
-    </div>
-    <div class="social-links" aria-label="Social media profiles">
-      <a class="social-icon facebook" href="https://www.facebook.com/johncarlo.herrera.58" target="_blank" rel="noopener noreferrer" aria-label="Facebook: John Carlo Herrera" title="Facebook"><img src="images/social/facebook.svg" alt="" width="24" height="24"></a>
-      <a class="social-icon instagram" href="https://www.instagram.com/jayzzzz0723/" target="_blank" rel="noopener noreferrer" aria-label="Instagram: jayzzzz0723" title="Instagram"><img src="images/social/instagram.svg" alt="" width="24" height="24"></a>
-      <a class="social-icon x-twitter" href="https://x.com/Jayzee20202" target="_blank" rel="noopener noreferrer" aria-label="X: Jayzee20202" title="X"><img src="images/social/x.svg" alt="" width="24" height="24"></a>
-      <a class="social-icon youtube" href="https://www.youtube.com/@johncarloherrera8540" target="_blank" rel="noopener noreferrer" aria-label="YouTube: johncarloherrera8540" title="YouTube"><img src="images/social/youtube.svg" alt="" width="24" height="24"></a>
-    </div>
-  </footer>
+        <footer class="site-footer">
+            <p>&copy; 2026 Herrera Corporation. All rights reserved.</p>
+            <div>
+                <a href="pages/products.html">Products</a>
+                <a href="pages/about.html">About</a>
+                <a href="pages/contact.html">Contact</a>
+            </div>
+            <div class="social-links" aria-label="Social media profiles">
+                <a
+                    class="social-icon facebook"
+                    href="https://www.facebook.com/johncarlo.herrera.58"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    aria-label="Facebook: John Carlo Herrera"
+                    title="Facebook"
+                    ><img src="images/social/facebook.svg" alt="" width="24" height="24"
+                /></a>
+                <a
+                    class="social-icon instagram"
+                    href="https://www.instagram.com/jayzzzz0723/"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    aria-label="Instagram: jayzzzz0723"
+                    title="Instagram"
+                    ><img src="images/social/instagram.svg" alt="" width="24" height="24"
+                /></a>
+                <a
+                    class="social-icon x-twitter"
+                    href="https://x.com/Jayzee20202"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    aria-label="X: Jayzee20202"
+                    title="X"
+                    ><img src="images/social/x.svg" alt="" width="24" height="24"
+                /></a>
+                <a
+                    class="social-icon youtube"
+                    href="https://www.youtube.com/@johncarloherrera8540"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    aria-label="YouTube: johncarloherrera8540"
+                    title="YouTube"
+                    ><img src="images/social/youtube.svg" alt="" width="24" height="24"
+                /></a>
+            </div>
+        </footer>
 
-  <script src="js/international.js?v=20261211-validation"></script>
-  <script src="js/database.js?v=20261201-records"></script>
-  <script src="js/store-selects.js?v=20261030-filters-v2"></script>
-  <script src="js/data.js?v=20261103-color-stock"></script>
-  <script src="js/address-data.js?v=20261016-addresses-v1"></script>
-  <script src="js/addresses.js?v=20261211-validation"></script>
-  <script src="js/address-book.js?v=20261211-validation"></script>
-  <script src="js/vendor/qrcode.js"></script>
-  <script src="js/vouchers.js?v=20261023-vouchers-v1"></script>
-  <script src="js/orders.js?v=20261130-server-records"></script>
-  <script src="js/receipts.js?v=20261130-server-records"></script>
-  <script src="js/checkout-flow.js?v=20261130-server-records"></script>
-  <script src="js/localization.js?v=20261017-feedback-v2"></script>
-  <script src="js/product-descriptions.js?v=20261031-colors-v4"></script>
-  <script src="js/catalog-updates.js?v=20261103-color-stock"></script>
-  <script src="js/site-experience.js?v=20261102-python-search"></script>
-  <script src="js/app.js?v=20261211-validation"></script>
-  <script src="js/location-picker.js?v=20261017-google-preview-v4"></script>
-  <script src="js/form-validation.js?v=20261211"></script>
-  <script src="js/vendor/leaflet/leaflet.js"></script>
-  <script src="js/map-autofill.js?v=20261211"></script>
-</body>
+        <script src="js/international.js?v=20261211-validation"></script>
+        <script src="js/database.js?v=20261201-records"></script>
+        <script src="js/store-selects.js?v=20261030-filters-v2"></script>
+        <script src="js/data.js?v=20261103-color-stock"></script>
+        <script src="js/address-data.js?v=20261016-addresses-v1"></script>
+        <script src="js/addresses.js?v=20261211-validation"></script>
+        <script src="js/address-book.js?v=20261211-validation"></script>
+        <script src="js/vendor/qrcode.js"></script>
+        <script src="js/vouchers.js?v=20261023-vouchers-v1"></script>
+        <script src="js/orders.js?v=20261130-server-records"></script>
+        <script src="js/receipts.js?v=20261130-server-records"></script>
+        <script src="js/checkout-flow.js?v=20261130-server-records"></script>
+        <script src="js/localization.js?v=20261017-feedback-v2"></script>
+        <script src="js/product-descriptions.js?v=20261031-colors-v4"></script>
+        <script src="js/catalog-updates.js?v=20261103-color-stock"></script>
+        <script src="js/site-experience.js?v=20261102-python-search"></script>
+        <script src="js/app.js?v=20261211-validation"></script>
+        <script src="js/location-picker.js?v=20261017-google-preview-v4"></script>
+        <script src="js/form-validation.js?v=20261211"></script>
+        <script src="js/vendor/leaflet/leaflet.js"></script>
+        <script src="js/map-autofill.js?v=20261211"></script>
+    </body>
 </html>

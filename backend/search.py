@@ -31,7 +31,8 @@ def search(entries, query, kind="All"):
         return 20 * (phrase in title) + 5 * sum(word in primary for word in words)
 
     matches = [
-        entry for entry in entries
+        entry
+        for entry in entries
         if (kind == "All" or entry["kind"] == kind)
         and all(word in normalize(entry["words"]) for word in words)
     ]
