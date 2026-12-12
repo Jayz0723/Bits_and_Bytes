@@ -110,6 +110,10 @@ const { chromium } = require('./browser.cjs');
             await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1)
         );
         await page.screenshot({ path: 'images/previews/record-carts-mobile.png', fullPage: true });
+        await page.goto(origin + '/catalog?q=lap-hp-victus-15');
+        await page.getByRole('link', { name: 'see reservations' }).first().click();
+        assert.equal(new URL(page.url()).pathname, '/reservations');
+        assert.equal(await page.locator('#recordQuery').inputValue(), 'lap-hp-victus-15');
         db.close();
         console.log(
             'Passed all new owner routes, secret exclusion, customer denial, snapshot validation/upsert, browser save hooks, mobile view, and contextual guide replies.'

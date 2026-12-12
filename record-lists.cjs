@@ -49,7 +49,7 @@ function saveSelection(db, user, body) {
     return { saved: true };
 }
 
-function extraLists({ cell, date, money }) {
+function extraLists({ cell, date, money, escape }) {
     const orderView = (headers, row) => ({
         table: 'orders r JOIN users u ON u.id=r.user_id',
         select: 'r.id,r.body,r.created_at,u.email',
@@ -73,10 +73,10 @@ function extraLists({ cell, date, money }) {
             row: (r) => {
                 const p = JSON.parse(r.body);
                 return [
-                    p.name,
-                    p.type + ' / ' + p.brand,
-                    money(p.price) + ' / ' + p.stock + ' configured (see reservations)',
-                    (p.specs || 'Not recorded') +
+                    cell(p.name),
+                    cell(p.type + ' / ' + p.brand),
+                    `<td>${escape(money(p.price))} / ${escape(p.stock)} configured (<a href="/reservations?q=${encodeURIComponent(p.id)}">see reservations</a>)</td>`,
+                    cell((p.specs || 'Not recorded') +
                         '\n' +
                         (p.variants?.options || [])
                             .map(
@@ -88,9 +88,8 @@ function extraLists({ cell, date, money }) {
                                     (v.stock ?? 'Not recorded') +
                                     ' configured'
                             )
-                            .join('\n'),
+                            .join('\n')),
                 ]
-                    .map(cell)
                     .join('');
             },
         },

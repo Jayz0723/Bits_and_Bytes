@@ -91,7 +91,7 @@ function createAdminPages(db) {
         Boolean(user && db.prepare('SELECT 1 FROM owner_accounts WHERE user_id=?').get(user.id));
     const orderPresentation = orderViews({ escape, money, date, detail });
     const definitions = {
-        ...extraLists({ cell, date, money }),
+        ...extraLists({ cell, date, money, escape }),
         messages: {
             table: 'support_messages r',
             select: 'r.id,r.name,r.email,r.topic,r.message,r.created_at,length(r.photo) AS has_photo',
