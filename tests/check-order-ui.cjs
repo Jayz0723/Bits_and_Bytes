@@ -126,6 +126,7 @@ const { chromium } = require('./browser.cjs');
         assert.ok(await page.getByText('TEST-CASH-027', { exact: true }).isVisible());
         await page.goto(origin + '/sales?q=BB-027');
         assert.match(await page.locator('.order-overview').innerText(), /1,027\.00/);
+        assert.match(await page.locator('.order-overview').innerText(), /Revenue from paid orders/);
         assert.equal(await page.locator('tbody tr').count(), 1);
         await page.goto(origin + '/orders?q=BB-027');
         for (const width of [1440, 390, 320]) {

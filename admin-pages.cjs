@@ -16,9 +16,6 @@ const sections = {
     profiles: 'Profiles',
     sessions: 'Sign-in sessions',
     owners: 'Owners',
-    carts: 'Cart snapshots',
-    wishlists: 'Wishlist snapshots',
-    comparisons: 'Comparison snapshots',
     messages: 'Messages',
     orders: 'Orders',
     users: 'Users',
@@ -54,7 +51,7 @@ const groups = {
         'reservations',
     ],
     'Customers & support': ['users', 'profiles', 'addresses', 'messages', 'chats'],
-    'Catalog & shopping': ['catalog', 'carts', 'wishlists', 'comparisons'],
+    'Catalog & shopping': ['catalog'],
     'Administration': ['activity', 'sessions', 'owners'],
 };
 
@@ -236,7 +233,7 @@ function createAdminPages(db) {
             return send(
                 200,
                 'Overview',
-                `<p class="eyebrow">Owner dashboard</p><h1>Store records</h1><p>View the records saved by your website. Select a section to search and inspect its entries.</p><div class="record-stats">${Object.entries(
+                `<p class="eyebrow">Owner dashboard</p><h1>Store records</h1><p>View the records saved by your website. Select a section to search and inspect its entries.</p><div class="record-stats"><a href="/sales"><span>Revenue from paid orders</span><strong>${money(db.prepare("SELECT COALESCE(SUM(CAST(json_extract(body, '$.total') AS REAL)), 0) AS revenue FROM orders WHERE json_extract(body, '$.paymentStatus') = 'Paid'").get().revenue)}</strong><small>View sales →</small></a>${Object.entries(
                     definitions
                 )
                     .map(
@@ -318,7 +315,7 @@ function createAdminPages(db) {
         const summary = salesSummary
             ? `<div class="order-overview"><div><span>Paid merchandise after discounts</span><strong>${money(salesSummary.merchandise)}</strong></div>
                <div><span>Shipping collected</span><strong>${money(salesSummary.shipping)}</strong></div>
-               <div><span>Total collected</span><strong>${money(salesSummary.collected)}</strong></div></div>`
+               <div><span>Revenue from paid orders</span><strong>${money(salesSummary.collected)}</strong></div></div>`
             : '';
         const table = summary + (rows.length
             ? `${name === 'orders' ? '' : '<p class="table-hint">On smaller screens, swipe the table sideways to see every column.</p>'}<div class="record-table ${name === 'orders' ? 'orders-table' : ''}" tabindex="0" role="region" aria-label="${sections[name]} records, scroll horizontally"><table><caption>${total} matching record${total === 1 ? '' : 's'} · Page ${page} of ${pages}</caption><thead><tr>${definition.headers.map((h) => `<th scope="col">${escape(h)}</th>`).join('')}</tr></thead><tbody>${rows.map((r) => (name === 'orders' ? orderPresentation.row(r) : `<tr>${definition.row(r, inventory)}</tr>`)).join('')}</tbody></table></div>`

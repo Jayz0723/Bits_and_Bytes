@@ -2923,3 +2923,8 @@ body:has(.shopping-feedback.is-visible) .support-chat-nudge {
         width: 100%;
     }
 }
+@media (max-width: 480px) {
+    .catalog-page .product-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+}

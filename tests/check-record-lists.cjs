@@ -34,9 +34,6 @@ const { chromium } = require('./browser.cjs');
         'sessions',
         'owners',
         'profiles',
-        'carts',
-        'wishlists',
-        'comparisons',
     ];
     try {
         const register = async (email) => {
@@ -105,8 +102,12 @@ const { chromium } = require('./browser.cjs');
         await page
             .context()
             .addCookies([{ name: 'bb_session', value: owner.split('=')[1], url: origin }]);
-        await page.goto(origin + '/carts');
-        assert.match(await page.locator('table').innerText(), /HP Victus/);
+        await page.goto(origin + '/admin');
+        for (const removed of ['carts', 'wishlists', 'comparisons']) {
+            assert.equal((await fetch(origin + '/' + removed, { headers: { Cookie: owner } })).status, 404);
+            assert.equal(await page.locator(`a[href="/${removed}"]`).count(), 0);
+        }
+        assert.equal(db.prepare('SELECT COUNT(*) AS n FROM shopping_records').get().n, 2);
         assert.ok(
             await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1)
         );

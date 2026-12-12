@@ -193,32 +193,6 @@ function extraLists({ cell, date, money, escape }) {
                     : cell('No photo')),
         },
     };
-    for (const [route, kind] of Object.entries({
-        carts: 'cart',
-        wishlists: 'wishlist',
-        comparisons: 'comparison',
-    })) {
-        lists[route] = {
-            table: `(SELECT * FROM shopping_records WHERE kind='${kind}') r JOIN users u ON u.id=r.user_id`,
-            select: 'u.email,r.body,r.updated_at',
-            search: 'u.email || r.body',
-            sort: 'r.updated_at DESC',
-            headers: ['Customer', 'Last submitted items (not orders)', 'Updated'],
-            row: (r) =>
-                [
-                    r.email,
-                    JSON.parse(r.body)
-                        .map(
-                            (i) =>
-                                i.quantity + ' × ' + i.name + (i.variant ? ' / ' + i.variant : '')
-                        )
-                        .join('\n') || 'Empty',
-                    date(r.updated_at),
-                ]
-                    .map(cell)
-                    .join(''),
-        };
-    }
     return lists;
 }
 
