@@ -95,6 +95,34 @@ const { chromium } = require('./browser.cjs');
             document.getElementById('trackingCurrentStatus')?.textContent === 'Preparing your items'
         );
         await tracking.close();
+        await page.goto(origin + '/orders?q=BB-027');
+        assert.equal(await page.locator('.shipment-editor option').count(), 5);
+        await page.getByLabel('Receipt or payment reference').fill('TEST-CASH-027');
+        await Promise.all([
+            page.waitForNavigation(),
+            page.getByRole('button', { name: 'Confirm payment received' }).click(),
+        ]);
+        assert.equal(await page.locator('.payment-editor').count(), 0);
+        for (let step = 1; step <= 4; step++) {
+            await page.selectOption('.shipment-editor select', String(step));
+            await Promise.all([
+                page.waitForNavigation(),
+                page.getByRole('button', { name: 'Save status' }).click(),
+            ]);
+        }
+        const delivered = JSON.parse(fs.readFileSync(path.join(path.dirname(file), 'json/orders.json')))
+            .find((order) => order.id === 'BB-027');
+        assert.equal(delivered.paymentStatus, 'Paid');
+        assert.equal(delivered.paymentReference, 'TEST-CASH-027');
+        assert.ok(Date.parse(delivered.paymentConfirmedAt));
+        assert.equal(delivered.events.at(-1).status, 'Delivered');
+        await page.goto(origin + '/pages/tracking.html?order=BB-027', { waitUntil: 'domcontentloaded' });
+        await page.waitForFunction(() =>
+            document.querySelector('#trackingPaymentBadge')?.textContent === 'Paid' &&
+            document.querySelector('#trackingCurrentStatus')?.textContent === 'Delivered'
+        );
+        assert.ok(await page.getByText('TEST-CASH-027', { exact: true }).isVisible());
+        await page.goto(origin + '/orders?q=BB-027');
         for (const width of [1440, 390, 320]) {
             await page.setViewportSize({ width, height: 1000 });
             await page.locator('summary').first().click();

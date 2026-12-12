@@ -17,8 +17,10 @@ function orderUI({ escape: e, money, date, detail }) {
         const editor = next < stages.length ? `<form class="shipment-editor" data-order="${e(o.id)}">
             <label>${pickup ? 'Pickup' : 'Shipment'} status
                 <select name="step" required>
-                    <option value="">${e(stages[step])}</option>
-                    <option value="${next}">${e(stages[next])}</option>
+                    ${stages.map((stage, index) => {
+                        if (index === step) return `<option selected value="">${e(stage)} (current)</option>`;
+                        return `<option value="${index}" ${index === next ? '' : 'disabled'}>${e(stage)}</option>`;
+                    }).join('')}
                 </select>
             </label>
             <button type="submit">Save status</button>
@@ -28,7 +30,12 @@ function orderUI({ escape: e, money, date, detail }) {
       <td data-label="Order"><strong class="order-reference">${e(o.id)}</strong><small>${e(date(o.createdAt))}</small></td>
       <td data-label="Customer"><strong>${e(r.customer)}</strong><small>${e(r.email)}</small></td>
       <td data-label="Total"><strong class="order-total">${money(o.total)}</strong><small>${e(o.paymentMethod)}</small></td>
-      <td data-label="Status">${badge(o.paymentStatus, o.paymentStatus === 'Paid')}${editor || `<small>${e(stages[step])}</small>`}</td>
+      <td data-label="Status">${badge(o.paymentStatus, o.paymentStatus === 'Paid')}
+      ${o.paymentStatus === 'Paid' ? '' : `<form class="payment-editor" data-order="${e(o.id)}">
+          <label>Receipt or payment reference <input name="reference" required minlength="3" maxlength="100"></label>
+          <button type="submit">Confirm payment received</button><span role="status"></span>
+      </form>`}
+      ${editor || `<small>${e(stages[step])}</small>`}</td>
     </tr><tr class="order-expanded"><td colspan="4"><details class="order-details"><summary>View details <span>${o.items.reduce((n, i) => n + i.quantity, 0)} item(s) · ${pickup ? 'Store pickup' : 'Delivery'}</span></summary>
       <div class="order-detail-grid"><section><h2>Items &amp; totals</h2>${o.items.map((i) => detail(`${i.quantity} × ${i.name}`, money(i.price * i.quantity))).join('')}
       ${detail('Subtotal', money(o.subtotal ?? o.items.reduce((n, i) => n + i.price * i.quantity, 0)))}${detail('Discount', money(o.discount || 0))}${detail('Shipping', o.delivery?.fee == null ? 'Not recorded' : money(o.delivery.fee))}${detail('Order total', money(o.total))}</section>
@@ -38,7 +45,10 @@ function orderUI({ escape: e, money, date, detail }) {
               .filter(Boolean)
               .join(' ') || r.customer
       )}${detail('Address', [o.address?.street, o.address?.lineTwo, o.address?.barangay, o.address?.city, o.address?.province, o.address?.postalCode, o.address?.country].filter(Boolean).join(', ') || 'Not recorded')}${detail('Phone', o.contact?.phone || 'Not recorded')}${detail('Service', o.delivery?.label || o.delivery?.method || 'Not recorded')}${detail('Payment reference', o.paymentReference || 'Not confirmed')}</section></div>
-      <section class="order-timeline"><h2>Recorded progress</h2><ol>${(o.events || []).map((event) => `<li><strong>${e(stages[event.step] || 'Update')}</strong><span>${e(date(event.time))}</span></li>`).join('')}</ol></section>
+      <section class="order-timeline"><h2>Fulfillment timeline</h2><ol>${stages.map((stage, index) => {
+          const event = o.events?.find((entry) => entry.step === index);
+          return `<li><strong>${e(stage)}</strong><span>${event ? e(date(event.time)) : 'Pending'}</span></li>`;
+      }).join('')}</ol></section>
       </details></td></tr>`;
     }
     function overview(db) {

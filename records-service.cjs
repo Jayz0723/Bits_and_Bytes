@@ -398,6 +398,34 @@ function createRecords(db) {
         activity(user, 'return.requested');
         return request;
     }
+    function confirmPayment(user, input) {
+        const id = input?.id;
+        const reference = typeof input?.reference === 'string' ? input.reference.trim() : '';
+        if (typeof id !== 'string' || reference.length < 3 || reference.length > 100)
+            throw fail('Enter a receipt or payment reference of 3 to 100 characters.');
+        db.exec('BEGIN IMMEDIATE');
+        try {
+            const row = db.prepare('SELECT body FROM orders WHERE id=?').get(id);
+            if (!row) throw fail('Order not found.', 404);
+            const order = JSON.parse(row.body);
+            if (order.paymentStatus === 'Paid') {
+                if (order.paymentReference !== reference)
+                    throw fail('Payment was already confirmed. Refresh the order.', 409);
+            } else {
+                order.paymentStatus = 'Paid';
+                order.paymentReference = reference;
+                order.paymentConfirmedAt = new Date().toISOString();
+                db.prepare('UPDATE orders SET body=? WHERE id=?').run(JSON.stringify(order), id);
+                activity(user, 'owner.confirm-payment');
+            }
+            db.exec('COMMIT');
+            return { id, paymentStatus: order.paymentStatus };
+        } catch (error) {
+            db.exec('ROLLBACK');
+            throw error;
+        }
+    }
+
     function advanceFulfillment(user, input) {
         const { id, step } = input || {};
         if (typeof id !== 'string' || !Number.isInteger(step) || step < 1 || step > 4)
@@ -448,6 +476,7 @@ function createRecords(db) {
         requestReturn,
         withdrawReturn,
         advanceFulfillment,
+        confirmPayment,
     };
 }
 

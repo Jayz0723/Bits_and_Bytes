@@ -48,7 +48,7 @@ document.getElementById('recordPage')?.addEventListener('change', (event) => {
 });
 document.getElementById('refreshRecords')?.addEventListener('click', () => location.reload());
 
-document.querySelectorAll('.shipment-editor').forEach((editor) => {
+document.querySelectorAll('.shipment-editor, .payment-editor').forEach((editor) => {
     editor.addEventListener('submit', async (event) => {
         event.preventDefault();
         const button = editor.querySelector('button');
@@ -56,10 +56,14 @@ document.querySelectorAll('.shipment-editor').forEach((editor) => {
         button.disabled = true;
         message.textContent = 'Saving…';
         try {
-            const response = await fetch('/api/order-fulfillment', {
+            const payment = editor.classList.contains('payment-editor');
+            const update = payment
+                ? { reference: editor.elements.reference.value.trim() }
+                : { step: Number(editor.elements.step.value) };
+            const response = await fetch(payment ? '/api/order-payment' : '/api/order-fulfillment', {
                 method: 'PATCH',
                 headers: { 'Content-Type': 'application/json' },
-                body: JSON.stringify({ id: editor.dataset.order, step: Number(editor.elements.step.value) }),
+                body: JSON.stringify({ id: editor.dataset.order, ...update }),
             });
             const result = await response.json();
             if (!response.ok) throw new Error(result.error || 'Could not update the status.');
