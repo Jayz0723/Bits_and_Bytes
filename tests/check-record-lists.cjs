@@ -27,6 +27,7 @@ const { chromium } = require('./browser.cjs');
     const routes = [
         'catalog',
         'payments',
+        'sales',
         'deliveries',
         'vouchers',
         'reservations',

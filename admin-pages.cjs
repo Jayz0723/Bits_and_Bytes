@@ -24,6 +24,7 @@ const sections = {
     addresses: 'Addresses',
     chats: 'Chats',
     returns: 'Returns',
+    sales: 'Sales',
     activity: 'Activity',
 };
 const money = (value) =>
@@ -47,6 +48,7 @@ const groups = {
         'payments',
         'deliveries',
         'returns',
+        'sales',
         'vouchers',
         'reservations',
     ],
@@ -306,13 +308,23 @@ function createAdminPages(db) {
                 ...(name === 'orders' ? { sort } : {}),
                 page: String(n),
             });
-        const table = rows.length
+        const salesSummary = name === 'sales'
+            ? db.prepare(`SELECT COALESCE(SUM(r.total - r.shipping), 0) AS merchandise,
+                COALESCE(SUM(r.shipping), 0) AS shipping, COALESCE(SUM(r.total), 0) AS collected
+                FROM ${definition.table}${where}`).get(...params)
+            : null;
+        const summary = salesSummary
+            ? `<div class="order-overview"><div><span>Paid merchandise after discounts</span><strong>${money(salesSummary.merchandise)}</strong></div>
+               <div><span>Shipping collected</span><strong>${money(salesSummary.shipping)}</strong></div>
+               <div><span>Total collected</span><strong>${money(salesSummary.collected)}</strong></div></div>`
+            : '';
+        const table = summary + (rows.length
             ? `${name === 'orders' ? '' : '<p class="table-hint">On smaller screens, swipe the table sideways to see every column.</p>'}<div class="record-table ${name === 'orders' ? 'orders-table' : ''}" tabindex="0" role="region" aria-label="${sections[name]} records, scroll horizontally"><table><caption>${total} matching record${total === 1 ? '' : 's'} · Page ${page} of ${pages}</caption><thead><tr>${definition.headers.map((h) => `<th scope="col">${escape(h)}</th>`).join('')}</tr></thead><tbody>${rows.map((r) => (name === 'orders' ? orderPresentation.row(r) : `<tr>${definition.row(r)}</tr>`)).join('')}</tbody></table></div>`
             : '<div class="record-empty"><h2>No records found</h2><p>' +
               (q || payment
                   ? 'Try a different search or clear the filters.'
                   : 'Records will appear here when customers use this feature.') +
-              '</p></div>';
+              '</p></div>');
         return send(
             200,
             sections[name],

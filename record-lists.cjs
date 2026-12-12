@@ -59,6 +59,23 @@ function extraLists({ cell, date, money, escape }) {
         row: (r) => row(JSON.parse(r.body), r),
     });
     const lists = {
+        sales: {
+            table: `(SELECT o.id, o.created_at, u.email,
+                json_extract(o.body, '$.total') AS total,
+                COALESCE(json_extract(o.body, '$.delivery.fee'), 0) AS shipping,
+                (SELECT json_extract(rr.body, '$.status') FROM return_requests rr
+                 WHERE rr.order_id = o.id ORDER BY rr.created_at DESC, rr.rowid DESC LIMIT 1) AS return_status
+                FROM orders o JOIN users u ON u.id = o.user_id
+                WHERE json_extract(o.body, '$.paymentStatus') = 'Paid') r`,
+            select: 'r.*',
+            search: "r.id || ' ' || r.email",
+            sort: 'r.created_at DESC, r.id',
+            headers: ['Order / order date', 'Customer', 'Merchandise', 'Shipping', 'Total collected', 'Return status'],
+            row: (r) => [
+                r.id + '\n' + date(r.created_at), r.email, money(r.total - r.shipping),
+                money(r.shipping), money(r.total), r.return_status || 'No return requested',
+            ].map(cell).join(''),
+        },
         catalog: {
             table: 'catalog_records r',
             select: 'r.id,r.body',

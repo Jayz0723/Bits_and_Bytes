@@ -74,6 +74,8 @@ const { chromium } = require('./browser.cjs');
         assert.equal(await page.locator('.order-main').count(), 2);
         await page.goto(origin + '/orders?payment=Paid&q=BB-027');
         assert.equal(await page.locator('.record-empty').count(), 1);
+        await page.goto(origin + '/sales?q=BB-027');
+        assert.equal(await page.locator('.record-empty').count(), 1);
         await page.goto(origin + '/orders?sort=oldest&q=BB-000');
         assert.equal(await page.locator('.order-main').count(), 1);
         assert.equal((await advance(3)).status, 409);
@@ -122,6 +124,9 @@ const { chromium } = require('./browser.cjs');
             document.querySelector('#trackingCurrentStatus')?.textContent === 'Delivered'
         );
         assert.ok(await page.getByText('TEST-CASH-027', { exact: true }).isVisible());
+        await page.goto(origin + '/sales?q=BB-027');
+        assert.match(await page.locator('.order-overview').innerText(), /1,027\.00/);
+        assert.equal(await page.locator('tbody tr').count(), 1);
         await page.goto(origin + '/orders?q=BB-027');
         for (const width of [1440, 390, 320]) {
             await page.setViewportSize({ width, height: 1000 });
