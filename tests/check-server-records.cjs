@@ -277,6 +277,12 @@ const { loadShopRules } = require('../records-service.cjs');
         assert.equal((await call('/api/stock')).data[p.id], p.stock - 1);
         assert.equal(readList('returns')[0].status, 'Withdrawn');
         const backup = path.join(folder, 'backup.sqlite');
+        const discountedProduct = loadShopRules().catalog.find((item) => item.stock >= 3 && item.price >= 10000);
+        const promoOrder = (id) => ({ ...input, id, items: [{ productId: discountedProduct.id, price: discountedProduct.price, quantity: 1 }], voucher: { code: 'welcome10' }, total: discountedProduct.price - Math.min(discountedProduct.price * 0.1, 1500) + 150 });
+        assert.equal((await call('/api/orders', 'POST', promoOrder('BB-AAAAAAAAAAAAAAAA'), one.cookie)).status, 201);
+        assert.equal((await call('/api/orders', 'POST', promoOrder('BB-BBBBBBBBBBBBBBBB'), one.cookie)).status, 409);
+        assert.equal((await call('/api/orders', 'POST', promoOrder('BB-CCCCCCCCCCCCCCCC'), two.cookie)).status, 201);
+        assert.equal((await call('/api/orders', 'POST', promoOrder('BB-AAAAAAAAAAAAAAAA'), one.cookie)).status, 201);
         manage('backup', backup);
         assert.ok(fs.statSync(backup).size > 0);
         console.log(

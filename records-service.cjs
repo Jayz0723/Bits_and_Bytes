@@ -38,6 +38,7 @@ function createRecords(db) {
     db.exec(`
     CREATE TABLE IF NOT EXISTS orders (id TEXT PRIMARY KEY, user_id INTEGER NOT NULL REFERENCES users(id), request_id TEXT NOT NULL, body TEXT NOT NULL, created_at TEXT NOT NULL, UNIQUE(user_id,request_id));
     CREATE TABLE IF NOT EXISTS stock_reservations (order_id TEXT NOT NULL REFERENCES orders(id), sku TEXT NOT NULL, quantity INTEGER NOT NULL);
+    CREATE TABLE IF NOT EXISTS redeemed_vouchers (user_id INTEGER NOT NULL REFERENCES users(id), code TEXT NOT NULL, order_id TEXT NOT NULL REFERENCES orders(id), PRIMARY KEY(user_id, code));
     CREATE INDEX IF NOT EXISTS orders_owner ON orders(user_id,created_at);
     CREATE INDEX IF NOT EXISTS reserved_sku ON stock_reservations(sku);
     CREATE TABLE IF NOT EXISTS return_requests (id TEXT PRIMARY KEY, user_id INTEGER NOT NULL REFERENCES users(id), order_id TEXT NOT NULL REFERENCES orders(id), body TEXT NOT NULL, created_at TEXT NOT NULL);
@@ -178,6 +179,9 @@ function createRecords(db) {
     }
     const text = (value, max = 200) =>
         typeof value === 'string' && value.length <= max ? value.trim() : '';
+    db.exec(`INSERT OR IGNORE INTO redeemed_vouchers(user_id, code, order_id)
+        SELECT user_id, UPPER(json_extract(body, '$.voucher.code')), id FROM orders
+        WHERE json_extract(body, '$.voucher.code') IS NOT NULL`);
     function create(user, input) {
         if (!input || !/^BB-[A-F0-9]{16}$/.test(input.id))
             throw fail('Invalid order request identifier.');
@@ -336,6 +340,11 @@ function createRecords(db) {
                 JSON.stringify(order),
                 createdAt
             );
+            if (voucher.discount) {
+                if (db.prepare('SELECT 1 FROM redeemed_vouchers WHERE user_id=? AND code=?').get(user.id, voucher.code))
+                    throw fail('You have already used this promo code.', 409);
+                db.prepare('INSERT INTO redeemed_vouchers VALUES(?,?,?)').run(user.id, voucher.code, order.id);
+            }
             for (const a of allocations.values())
                 db.prepare('INSERT INTO stock_reservations VALUES(?,?,?)').run(
                     order.id,
