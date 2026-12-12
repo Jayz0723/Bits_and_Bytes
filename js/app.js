@@ -442,7 +442,7 @@ function catalogProducts() {
         const media = productMedia[product.id] || {};
         const variants = productVariants[product.id];
         const defaultVariant = variants?.options.find((option) => option.id === variants.defaultId);
-        return {
+        const entry = {
             ...product,
             ...media,
             ...defaultVariant,
@@ -453,6 +453,7 @@ function catalogProducts() {
             photoCapacity: defaultVariant?.photoCapacity || product.photoCapacity,
             moduleLayout: defaultVariant?.moduleLayout || product.moduleLayout,
         };
+        return globalThis.storeStock ? applyAvailableStock(entry, globalThis.storeStock) : entry;
     });
 }
 

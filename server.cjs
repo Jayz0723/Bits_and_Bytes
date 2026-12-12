@@ -1,5 +1,6 @@
 const { initializeLists, saveSelection } = require('./record-lists.cjs');
 const { attachJsonRecords } = require('./json-records.cjs');
+const { availableStock } = require('./inventory.cjs');
 // Small local server: static shop files, password-checked accounts and SQLite addresses.
 const http = require('node:http');
 const os = require('node:os');
@@ -162,6 +163,13 @@ function createStoreServer(databaseFile = path.join(root, 'data/store.sqlite'), 
         };
         try {
             const pathname = new URL(req.url, 'http://localhost').pathname;
+            if (pathname === '/api/stock' && req.method === 'GET')
+                return reply(200, availableStock(db));
+            if (pathname === '/js/inventory.js' && req.method === 'GET') {
+                const helper = fs.readFileSync(path.join(root, 'js/inventory.js'), 'utf8');
+                res.writeHead(200, { 'Content-Type': 'application/javascript', 'Cache-Control': 'no-store' });
+                return res.end(helper + '\nglobalThis.storeStock = ' + JSON.stringify(availableStock(db)) + ';');
+            }
             if (adminPages(pathname, req, res, account(req))) return;
             if (pathname.startsWith('/api/')) {
                 if (!['GET', 'POST', 'PUT', 'PATCH'].includes(req.method))

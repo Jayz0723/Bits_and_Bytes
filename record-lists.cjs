@@ -1,4 +1,5 @@
 // Additional owner views reuse stored facts; no credentials are selected.
+const { applyAvailableStock } = require('./inventory.cjs');
 function initializeLists(db) {
     // Rebuild a read-only catalog mirror from checked-in product data at startup.
     const catalog = require('./records-service.cjs').loadShopRules().catalog;
@@ -84,15 +85,15 @@ function extraLists({ cell, date, money, escape }) {
             headers: [
                 'Product',
                 'Category / brand',
-                'Listed price / configured stock',
+                'Listed price / available stock',
                 'Specifications / colors',
             ],
-            row: (r) => {
-                const p = JSON.parse(r.body);
+            row: (r, inventory) => {
+                const p = applyAvailableStock(JSON.parse(r.body), inventory);
                 return [
                     cell(p.name),
                     cell(p.type + ' / ' + p.brand),
-                    `<td>${escape(money(p.price))} / ${escape(p.stock)} configured (<a href="/reservations?q=${encodeURIComponent(p.id)}">see reservations</a>)</td>`,
+                    `<td>${escape(money(p.price))} / ${p.stockUnconfirmed ? 'Check availability' : escape(p.stock) + ' available'} (<a href="/reservations?q=${encodeURIComponent(p.id)}">see reservations</a>)</td>`,
                     cell((p.specs || 'Not recorded') +
                         '\n' +
                         (p.variants?.options || [])
@@ -102,8 +103,7 @@ function extraLists({ cell, date, money, escape }) {
                                     ' / ' +
                                     money(v.price ?? p.price) +
                                     ' / ' +
-                                    (v.stock ?? 'Not recorded') +
-                                    ' configured'
+                                    (v.stockUnconfirmed ? 'Check availability' : v.stock + ' available')
                             )
                             .join('\n')),
                 ]

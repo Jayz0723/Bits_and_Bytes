@@ -1,5 +1,6 @@
 const orderViews = require('./order-ui.cjs').orderUI;
 const { extraLists } = require('./record-lists.cjs');
+const { availableStock } = require('./inventory.cjs');
 // Server-rendered record pages: customer data is queried only after owner authorization.
 const escape = (value) =>
     String(value ?? '').replace(
@@ -308,6 +309,7 @@ function createAdminPages(db) {
                 ...(name === 'orders' ? { sort } : {}),
                 page: String(n),
             });
+        const inventory = name === 'catalog' ? availableStock(db) : null;
         const salesSummary = name === 'sales'
             ? db.prepare(`SELECT COALESCE(SUM(r.total - r.shipping), 0) AS merchandise,
                 COALESCE(SUM(r.shipping), 0) AS shipping, COALESCE(SUM(r.total), 0) AS collected
@@ -319,7 +321,7 @@ function createAdminPages(db) {
                <div><span>Total collected</span><strong>${money(salesSummary.collected)}</strong></div></div>`
             : '';
         const table = summary + (rows.length
-            ? `${name === 'orders' ? '' : '<p class="table-hint">On smaller screens, swipe the table sideways to see every column.</p>'}<div class="record-table ${name === 'orders' ? 'orders-table' : ''}" tabindex="0" role="region" aria-label="${sections[name]} records, scroll horizontally"><table><caption>${total} matching record${total === 1 ? '' : 's'} · Page ${page} of ${pages}</caption><thead><tr>${definition.headers.map((h) => `<th scope="col">${escape(h)}</th>`).join('')}</tr></thead><tbody>${rows.map((r) => (name === 'orders' ? orderPresentation.row(r) : `<tr>${definition.row(r)}</tr>`)).join('')}</tbody></table></div>`
+            ? `${name === 'orders' ? '' : '<p class="table-hint">On smaller screens, swipe the table sideways to see every column.</p>'}<div class="record-table ${name === 'orders' ? 'orders-table' : ''}" tabindex="0" role="region" aria-label="${sections[name]} records, scroll horizontally"><table><caption>${total} matching record${total === 1 ? '' : 's'} · Page ${page} of ${pages}</caption><thead><tr>${definition.headers.map((h) => `<th scope="col">${escape(h)}</th>`).join('')}</tr></thead><tbody>${rows.map((r) => (name === 'orders' ? orderPresentation.row(r) : `<tr>${definition.row(r, inventory)}</tr>`)).join('')}</tbody></table></div>`
             : '<div class="record-empty"><h2>No records found</h2><p>' +
               (q || payment
                   ? 'Try a different search or clear the filters.'

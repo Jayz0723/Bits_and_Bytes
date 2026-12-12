@@ -1,6 +1,7 @@
 const fs = require('node:fs');
 const path = require('node:path');
 const { randomUUID } = require('node:crypto');
+const { availableStock, applyAvailableStock } = require('./inventory.cjs');
 
 // Only export business fields. Credentials, cookies and image uploads stay private.
 const lists = {
@@ -74,9 +75,19 @@ function attachJsonRecords(server, db, databaseFile) {
             for (const key of Object.keys(lists)) mark.run(key);
             lastVersion = current;
         }
-        for (const { name: key } of pending.all()) {
+        const keys = new Set(pending.all().map((row) => row.name));
+        if (keys.has('reservations')) {
+            db.prepare("INSERT OR IGNORE INTO pending_exports VALUES ('catalog')").run();
+            keys.add('catalog');
+        }
+        for (const key of keys) {
             try {
-                saveList(folder, key, db.prepare(lists[key][1]).all().map(unpack));
+                let rows = db.prepare(lists[key][1]).all().map(unpack);
+                if (key === 'catalog') {
+                    const inventory = availableStock(db);
+                    rows = rows.map((p) => applyAvailableStock(p, inventory));
+                }
+                saveList(folder, key, rows);
                 done.run(key);
             } catch (error) {
                 // A locked file must not make a committed checkout look unsuccessful.

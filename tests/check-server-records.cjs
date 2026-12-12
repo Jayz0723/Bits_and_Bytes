@@ -126,6 +126,14 @@ const { loadShopRules } = require('../records-service.cjs');
         const configSaved = await call('/api/orders', 'POST', configured, one.cookie);
         assert.equal(configSaved.status, 201, JSON.stringify(configSaved.data));
         assert.match(configSaved.data.order.items[0].name, /Configured/);
+        const available = (await call('/api/stock')).data;
+        assert.equal(available[p.id], p.stock - 1);
+        const exportedLaptop = readList('catalog').find((item) => item.id === laptop.id);
+        for (const option of laptop.variants.options) {
+            const expected = option.stock - Number(option.id === variant.variantId);
+            assert.equal(available[laptop.id + '::' + option.id], expected);
+            assert.equal(exportedLaptop.variants.options.find((v) => v.id === option.id).stock, expected);
+        }
         const parts = Object.fromEntries(Object.entries(rules.pcParts).map(([k, v]) => [k, v[0]]));
         parts.psu = rules.pcParts.psu.at(-1);
         parts.case = rules.pcParts.case.find((c) => c.supports.includes(parts.motherboard.size));
@@ -266,6 +274,7 @@ const { loadShopRules } = require('../records-service.cjs');
             'Withdrawn'
         );
         assert.equal(readList('orders')[0].paymentStatus, 'Paid');
+        assert.equal((await call('/api/stock')).data[p.id], p.stock - 1);
         assert.equal(readList('returns')[0].status, 'Withdrawn');
         const backup = path.join(folder, 'backup.sqlite');
         manage('backup', backup);
