@@ -264,6 +264,10 @@ function wholeQuantity(value, maximum) {
 function addToCart(product, quantity = 1) {
     if (product.variants && !product.variantId && !product.isConfigured)
         product = productWithVariant(product);
+    if (product.stock === 0) {
+        alert(`${product.name} is out of stock.`);
+        return;
+    }
     const cart = getCart();
     const existing = cart.find((item) => item.id === product.id);
     quantity = wholeQuantity(quantity, product.stock === undefined ? 999 : product.stock);
@@ -698,7 +702,7 @@ function productCard(baseProduct, variantId) {
           <div class="product-card-actions">
             <button class="product-detail-button" data-product-detail="${baseProduct.id}" type="button">Quick View</button>
             <a class="product-detail-button" href="${detailUrl}">Full Details</a>
-            <button class="button small" data-add-product="${baseProduct.id}" type="button" ${product.stock <= 0 ? 'disabled' : ''}>${product.stock <= 0 ? 'Out of Stock' : 'Add to Cart'}</button>
+            <button class="button small" data-add-product="${baseProduct.id}" type="button">${product.stock <= 0 ? 'Out of Stock' : 'Add to Cart'}</button>
           </div>
         </div>
       </div>

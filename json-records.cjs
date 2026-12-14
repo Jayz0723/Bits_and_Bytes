@@ -63,6 +63,10 @@ function attachJsonRecords(server, db, databaseFile) {
         BEGIN INSERT OR IGNORE INTO pending_exports VALUES ('${key}'); END`);
         }
     }
+    for (const event of ['INSERT', 'UPDATE', 'DELETE']) {
+        db.exec(`CREATE TEMP TRIGGER export_inventory_${event} AFTER ${event} ON main.inventory_stock
+        BEGIN INSERT OR IGNORE INTO pending_exports VALUES ('catalog'); END`);
+    }
     const version = db.prepare('PRAGMA data_version');
     const pending = db.prepare('SELECT name FROM pending_exports');
     const done = db.prepare('DELETE FROM pending_exports WHERE name = ?');

@@ -97,6 +97,10 @@ const { loadShopRules } = require('../records-service.cjs');
         );
         const saved = await call('/api/orders', 'POST', input, one.cookie);
         assert.equal(saved.status, 201, JSON.stringify(saved.data));
+        const { DatabaseSync } = require('node:sqlite');
+        const inventoryDb = new DatabaseSync(file);
+        assert.equal(inventoryDb.prepare('SELECT remaining FROM inventory_stock WHERE sku=?').get(p.id).remaining, p.stock - 1);
+        inventoryDb.close();
         assert.equal(saved.data.order.sample, false);
         assert.equal(saved.data.order.paymentStatus, 'Due on delivery');
         assert.equal(
@@ -224,6 +228,8 @@ const { loadShopRules } = require('../records-service.cjs');
         fs.unlinkSync(jsonFile('orders'));
         await new Promise((resolve) => server.close(resolve));
         await start();
+        const stockAfterRestart = (await call('/api/stock')).data;
+        assert.equal(stockAfterRestart[p.id], p.stock - 1);
         assert.equal(readList('orders').length, 3);
         const login = await call('/api/login', 'POST', {
             email: 'one@example.com',

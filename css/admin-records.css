@@ -659,3 +659,18 @@ select:focus-visible {
     max-width: 100%;
     min-width: 0;
 }
+
+.stock-editor {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 8px;
+    min-width: 250px;
+    margin-top: 12px;
+}
+.stock-editor label { display: grid; gap: 4px; font-size: 12px; }
+.stock-editor label:first-child,
+.stock-editor [role="status"] { grid-column: 1 / -1; }
+.stock-editor input,
+.stock-editor select { min-width: 0; width: 100%; }
+.stock-editor button { width: fit-content; }
+.stock-editor [role="status"] { color: #aee8dc; }

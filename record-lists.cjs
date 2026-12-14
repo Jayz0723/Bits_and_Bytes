@@ -90,10 +90,27 @@ function extraLists({ cell, date, money, escape }) {
             ],
             row: (r, inventory) => {
                 const p = applyAvailableStock(JSON.parse(r.body), inventory);
+                const options = p.variants?.options || [];
+                const stockEditor = `<form class="stock-editor" data-product="${escape(p.id)}">
+                    <label>Stock item
+                        <select name="sku" aria-label="Stock item for ${escape(p.name)}">
+                            ${options.length
+                                ? options.map((v) => `<option value="${escape(p.id + '::' + v.id)}">${escape(v.name || v.id)} — ${escape(v.stock)} available</option>`).join('')
+                                : `<option value="${escape(p.id)}">${escape(p.name)} — ${escape(p.stock)} available</option>`}
+                        </select>
+                    </label>
+                    <label>Action
+                        <select name="operation" aria-label="Stock action for ${escape(p.name)}">
+                            <option value="add">Add stock</option><option value="remove">Remove stock</option>
+                        </select>
+                    </label>
+                    <label>Quantity <input name="quantity" type="number" min="1" max="10000" step="1" value="1" required></label>
+                    <button type="submit">Update stock</button><span role="status" aria-live="polite"></span>
+                </form>`;
                 return [
                     cell(p.name),
                     cell(p.type + ' / ' + p.brand),
-                    `<td>${escape(money(p.price))} / ${p.stockUnconfirmed ? 'Check availability' : escape(p.stock) + ' available'} (<a href="/reservations?q=${encodeURIComponent(p.id)}">see reservations</a>)</td>`,
+                    `<td>${escape(money(p.price))} / ${p.stockUnconfirmed ? 'Check availability' : escape(p.stock) + ' available'} (<a href="/reservations?q=${encodeURIComponent(p.id)}">see reservations</a>)${stockEditor}</td>`,
                     cell((p.specs || 'Not recorded') +
                         '\n' +
                         (p.variants?.options || [])

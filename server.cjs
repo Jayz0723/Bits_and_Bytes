@@ -1,6 +1,6 @@
 const { initializeLists, saveSelection } = require('./record-lists.cjs');
 const { attachJsonRecords } = require('./json-records.cjs');
-const { availableStock } = require('./inventory.cjs');
+const { availableStock, initializeStock, adjustStock } = require('./inventory.cjs');
 // Small local server: static shop files, password-checked accounts and SQLite addresses.
 const http = require('node:http');
 const os = require('node:os');
@@ -41,6 +41,7 @@ function createStoreServer(databaseFile = path.join(root, 'data/store.sqlite'), 
     const records = createRecords(db);
     const support = createSupportRecords(db);
     initializeLists(db);
+    initializeStock(db);
     const adminPages = createAdminPages(db);
     const attempts = new Map();
     const tokenHash = (token) => crypto.createHash('sha256').update(token).digest('hex');
@@ -346,6 +347,11 @@ function createStoreServer(databaseFile = path.join(root, 'data/store.sqlite'), 
                     });
                 }
                 if (!user) throw fail('Please sign in to your account.', 401);
+                if (pathname === '/api/owner-stock' && req.method === 'PATCH') {
+                    if (!db.prepare('SELECT 1 FROM owner_accounts WHERE user_id=?').get(user.id))
+                        throw fail('Owner access required.', 403);
+                    return reply(200, adjustStock(db, await readBody(req), user.id));
+                }
                 if (['/api/order-fulfillment', '/api/order-payment'].includes(pathname) && req.method === 'PATCH') {
                     const input = await readBody(req);
                     if (!db.prepare('SELECT 1 FROM owner_accounts WHERE user_id=?').get(user.id))

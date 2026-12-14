@@ -322,12 +322,9 @@ function createRecords(db) {
                 });
             }
             for (const a of allocations.values()) {
-                const reserved = db
-                    .prepare(
-                        'SELECT COALESCE(SUM(quantity),0) AS total FROM stock_reservations WHERE sku=?'
-                    )
-                    .get(a.sku).total;
-                if (reserved + a.quantity > a.limit)
+                const updated = db.prepare('UPDATE inventory_stock SET remaining=remaining-? WHERE sku=? AND remaining>=?')
+                    .run(a.quantity, a.sku, a.quantity);
+                if (updated.changes !== 1)
                     throw fail(
                         'Insufficient stock for a selected product. Reduce the quantity or choose another item.',
                         409

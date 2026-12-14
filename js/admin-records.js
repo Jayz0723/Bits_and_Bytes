@@ -48,6 +48,34 @@ document.getElementById('recordPage')?.addEventListener('change', (event) => {
 });
 document.getElementById('refreshRecords')?.addEventListener('click', () => location.reload());
 
+document.querySelectorAll('.stock-editor').forEach((editor) => {
+    editor.addEventListener('submit', async (event) => {
+        event.preventDefault();
+        if (!editor.reportValidity()) return;
+        const button = editor.querySelector('button');
+        const message = editor.querySelector('[role="status"]');
+        button.disabled = true;
+        message.textContent = 'Saving…';
+        try {
+            const response = await fetch('/api/owner-stock', {
+                method: 'PATCH',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({
+                    sku: editor.elements.sku.value,
+                    operation: editor.elements.operation.value,
+                    quantity: Number(editor.elements.quantity.value),
+                }),
+            });
+            const result = await response.json();
+            if (!response.ok) throw new Error(result.error || 'Could not update stock.');
+            location.reload();
+        } catch (error) {
+            message.textContent = error.message || 'Could not connect to the store.';
+            button.disabled = false;
+        }
+    });
+});
+
 document.querySelectorAll('.shipment-editor, .payment-editor').forEach((editor) => {
     editor.addEventListener('submit', async (event) => {
         event.preventDefault();
