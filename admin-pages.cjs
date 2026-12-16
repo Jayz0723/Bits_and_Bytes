@@ -1,3 +1,4 @@
+const { salesWindow, summarizeSales, renderSalesAnalytics } = require('./sales-analytics.cjs');
 const orderViews = require('./order-ui.cjs').orderUI;
 const { extraLists } = require('./record-lists.cjs');
 const { availableStock } = require('./inventory.cjs');
@@ -266,6 +267,12 @@ function createAdminPages(db) {
             clauses.push("json_extract(r.body,'$.paymentStatus')=?");
             params.push(payment);
         }
+        const days = [7, 30, 90].includes(Number(query.get('days'))) ? Number(query.get('days')) : 30;
+        const period = salesWindow(days);
+        if (name === 'sales') {
+            clauses.push("date(r.created_at, '+8 hours') BETWEEN ? AND ?");
+            params.push(period.start, period.end);
+        }
         const where = clauses.length ? ' WHERE ' + clauses.join(' AND ') : '';
         const sort =
             name === 'orders' && ['oldest', 'highest'].includes(query.get('sort'))
@@ -303,19 +310,16 @@ function createAdminPages(db) {
             new URLSearchParams({
                 q,
                 ...(payment ? { payment } : {}),
+                ...(name === 'sales' ? { days: String(days) } : {}),
                 ...(name === 'orders' ? { sort } : {}),
                 page: String(n),
             });
         const inventory = name === 'catalog' ? availableStock(db) : null;
-        const salesSummary = name === 'sales'
-            ? db.prepare(`SELECT COALESCE(SUM(r.total - r.shipping), 0) AS merchandise,
-                COALESCE(SUM(r.shipping), 0) AS shipping, COALESCE(SUM(r.total), 0) AS collected
-                FROM ${definition.table}${where}`).get(...params)
-            : null;
-        const summary = salesSummary
-            ? `<div class="order-overview"><div><span>Paid merchandise after discounts</span><strong>${money(salesSummary.merchandise)}</strong></div>
-               <div><span>Shipping collected</span><strong>${money(salesSummary.shipping)}</strong></div>
-               <div><span>Revenue from paid orders</span><strong>${money(salesSummary.collected)}</strong></div></div>`
+        const summary = name === 'sales'
+            ? renderSalesAnalytics(summarizeSales(db.prepare(
+                `SELECT r.created_at, r.return_status, (SELECT body FROM orders WHERE id=r.id) AS body
+                 FROM ${definition.table}${where}`
+            ).all(...params), period.start, period.end), { escape, money })
             : '';
         const table = summary + (rows.length
             ? `${name === 'orders' ? '' : '<p class="table-hint">On smaller screens, swipe the table sideways to see every column.</p>'}<div class="record-table ${name === 'orders' ? 'orders-table' : ''}" tabindex="0" role="region" aria-label="${sections[name]} records, scroll horizontally"><table><caption>${total} matching record${total === 1 ? '' : 's'} · Page ${page} of ${pages}</caption><thead><tr>${definition.headers.map((h) => `<th scope="col">${escape(h)}</th>`).join('')}</tr></thead><tbody>${rows.map((r) => (name === 'orders' ? orderPresentation.row(r) : `<tr>${definition.row(r, inventory)}</tr>`)).join('')}</tbody></table></div>`
@@ -327,7 +331,7 @@ function createAdminPages(db) {
         return send(
             200,
             sections[name],
-            `<p class="eyebrow">Store database</p><div class="record-heading"><div><h1>${sections[name]}</h1><p>${name === 'orders' ? 'Review customer purchases, payment status and recorded delivery progress.' : 'Search and review the records saved by your store.'}</p></div><button type="button" class="refresh-records" id="refreshRecords">Refresh records</button></div>${name === 'orders' ? orderPresentation.overview(db) : ''}<form class="record-search" method="get" action="/${name}"><label for="recordQuery">Search ${sections[name].toLowerCase()}</label><div><input id="recordQuery" name="q" type="search" value="${escape(q)}" maxlength="200" placeholder="Search these records">${name === 'orders' ? `<label>Payment status<select name="payment"><option value="">All payment statuses</option>${paymentOptions.map((p) => `<option ${payment === p ? 'selected' : ''}>${escape(p)}</option>`).join('')}</select></label><label>Sort by<select name="sort"><option value="newest" ${sort === 'newest' ? 'selected' : ''}>Newest first</option><option value="oldest" ${sort === 'oldest' ? 'selected' : ''}>Oldest first</option><option value="highest" ${sort === 'highest' ? 'selected' : ''}>Highest total</option></select></label>` : ''}<button>Search</button><a href="/${name}">Clear filters</a></div></form>${table}<div class="record-pagination">${page > 1 ? `<a href="${escape(pageLink(page - 1))}">← Previous</a>` : '<span></span>'}<span>Page ${page} of ${pages}</span>${page < pages ? `<a href="${escape(pageLink(page + 1))}">Next →</a>` : '<span></span>'}</div>`,
+            `<p class="eyebrow">Store database</p><div class="record-heading"><div><h1>${sections[name]}</h1><p>${name === 'orders' ? 'Review customer purchases, payment status and recorded delivery progress.' : 'Search and review the records saved by your store.'}</p></div><button type="button" class="refresh-records" id="refreshRecords">Refresh records</button></div>${name === 'orders' ? orderPresentation.overview(db) : ''}<form class="record-search" method="get" action="/${name}"><label for="recordQuery">Search ${sections[name].toLowerCase()}</label><div><input id="recordQuery" name="q" type="search" value="${escape(q)}" maxlength="200" placeholder="Search these records">${name === 'orders' ? `<label>Payment status<select name="payment"><option value="">All payment statuses</option>${paymentOptions.map((p) => `<option ${payment === p ? 'selected' : ''}>${escape(p)}</option>`).join('')}</select></label><label>Sort by<select name="sort"><option value="newest" ${sort === 'newest' ? 'selected' : ''}>Newest first</option><option value="oldest" ${sort === 'oldest' ? 'selected' : ''}>Oldest first</option><option value="highest" ${sort === 'highest' ? 'selected' : ''}>Highest total</option></select></label>` : ''}${name === 'sales' ? `<label>Period<select name="days">${[7, 30, 90].map((n) => `<option value="${n}" ${days === n ? 'selected' : ''}>Last ${n} days</option>`).join('')}</select></label>` : ''}<button>Search</button><a href="/${name}">Clear filters</a></div></form>${table}<div class="record-pagination">${page > 1 ? `<a href="${escape(pageLink(page - 1))}">← Previous</a>` : '<span></span>'}<span>Page ${page} of ${pages}</span>${page < pages ? `<a href="${escape(pageLink(page + 1))}">Next →</a>` : '<span></span>'}</div>`,
             user
         );
     };

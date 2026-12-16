@@ -8,6 +8,29 @@
     color: #e4f0f2;
     background: #111e23;
 }
+
+.order-overview.sales-metrics { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.sales-metrics strong { overflow-wrap: anywhere; }
+.sales-charts { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 20px; margin: 20px 0; }
+.sales-chart { min-width: 0; padding: 22px; background: #192e36; border: 1px solid #345159; border-radius: 16px; }
+.sales-chart h2 { font-size: 18px; margin: 0 0 20px; }
+.sales-chart svg { display: block; width: 100%; height: auto; overflow: visible; }
+.sales-chart svg text { fill: #afcbd2; font-size: 14px; }
+.chart-grid { stroke: #345159; stroke-dasharray: 4 5; }
+.chart-line { fill: none; stroke: #75e5d1; stroke-width: 3; }
+.chart-area { fill: #75e5d1; opacity: 0.1; }
+.chart-point { fill: #75e5d1; }
+.chart-bar { fill: #59c9ed; }
+.sales-note, .sales-empty { color: #b7cfd4; line-height: 1.6; }
+.sales-rank { display: grid; grid-template-columns: 1fr auto; gap: 8px; margin-top: 18px; }
+.sales-rank span { overflow-wrap: anywhere; }
+.sales-rank meter { grid-column: 1 / -1; width: 100%; height: 12px; accent-color: #75e5d1; }
+.sales-chart summary { cursor: pointer; color: #83e7d3; font-weight: 600; }
+.sales-chart details, .sales-chart .record-table { margin-top: 16px; }
+@media (max-width: 1000px) {
+    .sales-charts { grid-template-columns: 1fr; }
+    .order-overview.sales-metrics { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
 * {
     box-sizing: border-box;
 }
